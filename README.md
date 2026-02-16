@@ -1,13 +1,13 @@
-# AppForge AI
+﻿# Triad-IO
 
-AppForge AI is a multi-tenant .NET web platform where customers build applications with AI assistance.
+Triad-IO is a multi-tenant .NET web platform where customers build applications with AI assistance.
 
 ## Solution Layers
 
-- `CodeName.Api`: secure API with JWT auth, onboarding, plans, admin, agents and runtime artifact APIs.
-- `CodeName.Domain`: domain entities and contracts.
-- `CodeName.Site`: public portal and product landing page.
-- `CodeName.Web`: authenticated system for onboarding, security, plans and chat.
+- `Triad.Io.Api`: secure API with JWT auth, onboarding, plans, admin, agents and runtime artifact APIs.
+- `Triad.Io.Domain`: domain entities and contracts.
+- `Triad.Io.Site`: public portal and product landing page.
+- `Triad.Io.Web`: authenticated system for onboarding, security, plans and chat.
 
 ## Core Features (current foundation)
 
@@ -38,14 +38,14 @@ AppForge AI is a multi-tenant .NET web platform where customers build applicatio
 
 Application secrets are not stored in repository files.
 
-- `src/CodeName.Api/appsettings*.json` now keep `SET_IN_SECRET` placeholders.
+- `src/Triad.Io.Api/appsettings*.json` now keep `SET_IN_SECRET` placeholders.
 - Configure local secrets with .NET user-secrets:
 
 ```powershell
-dotnet user-secrets set "Jwt:SigningKey" "<long-random-key>" --project src/CodeName.Api
-dotnet user-secrets set "Mongo:ConnectionString" "mongodb://localhost:27017" --project src/CodeName.Api
-dotnet user-secrets set "AiProviders:Gemini:ApiKey" "<gemini-key>" --project src/CodeName.Api
-dotnet user-secrets set "AiProviders:OpenAi:ApiKey" "<openai-key>" --project src/CodeName.Api
+dotnet user-secrets set "Jwt:SigningKey" "<long-random-key>" --project src/Triad.Io.Api
+dotnet user-secrets set "Mongo:ConnectionString" "mongodb://localhost:27017" --project src/Triad.Io.Api
+dotnet user-secrets set "AiProviders:Gemini:ApiKey" "<gemini-key>" --project src/Triad.Io.Api
+dotnet user-secrets set "AiProviders:OpenAi:ApiKey" "<openai-key>" --project src/Triad.Io.Api
 ```
 
 For production, use environment variables or a secret manager.
@@ -83,15 +83,15 @@ docker compose down
 1. Start MongoDB locally (`mongodb://localhost:27017`).
 2. Configure user-secrets for API (`Jwt`, `Mongo`, `AiProviders`).
 3. Run API:
-   - `dotnet run --project src/CodeName.Api`
+   - `dotnet run --project src/Triad.Io.Api`
 4. Run portal:
-   - `dotnet run --project src/CodeName.Site`
+   - `dotnet run --project src/Triad.Io.Site`
 5. Run logged app:
-   - `dotnet run --project src/CodeName.Web`
+   - `dotnet run --project src/Triad.Io.Web`
 
 ## Default Admin
 
-- E-mail: `admin@codename.local`
+- E-mail: `admin@triad-io.local`
 - Password: `Admin@1234`
 
 Change immediately for production.
@@ -107,3 +107,4 @@ Change immediately for production.
 - Build full invite users and permission management UI.
 - Add automated tests (unit + integration + e2e).
 - Add CI/CD pipeline and environment promotion.
+

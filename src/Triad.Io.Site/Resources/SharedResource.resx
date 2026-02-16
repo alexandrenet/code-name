@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+  <data name="Brand" xml:space="preserve"><value>Triad-IO</value></data>
+  <data name="PortalTitle" xml:space="preserve"><value>Build your app with AI</value></data>
+  <data name="HeroTag" xml:space="preserve"><value>Do it yourself platform</value></data>
+  <data name="HeroTitle" xml:space="preserve"><value>From idea to production app in days</value></data>
+  <data name="HeroSubtitle" xml:space="preserve"><value>Create full business journeys with AI agents, secure workflows and scalable architecture.</value></data>
+  <data name="CreateAccount" xml:space="preserve"><value>Create account</value></data>
+  <data name="Login" xml:space="preserve"><value>Login</value></data>
+  <data name="DemoTitle" xml:space="preserve"><value>Live capabilities</value></data>
+  <data name="Demo01" xml:space="preserve"><value>AI-assisted interface generation</value></data>
+  <data name="Demo02" xml:space="preserve"><value>Collection and record creation for MongoDB</value></data>
+  <data name="Demo03" xml:space="preserve"><value>Plan-based feature controls per tenant</value></data>
+  <data name="Documentation" xml:space="preserve"><value>Documentation</value></data>
+  <data name="DocumentationText" xml:space="preserve"><value>Explore architecture, onboarding APIs, security model, and deployment guides.</value></data>
+  <data name="Testimonials" xml:space="preserve"><value>Customer testimonials</value></data>
+  <data name="Testimonial01" xml:space="preserve"><value>We launched three internal apps in one quarter.</value></data>
+  <data name="Testimonial02" xml:space="preserve"><value>The role and permission model matched our compliance needs.</value></data>
+  <data name="Testimonial03" xml:space="preserve"><value>Agents let each team automate workflows safely.</value></data>
+  <data name="Pricing" xml:space="preserve"><value>Plans and pricing</value></data>
+  <data name="BasicPlan" xml:space="preserve"><value>Entry package for small teams.</value></data>
+  <data name="ProPlan" xml:space="preserve"><value>Advanced automation and custom agents.</value></data>
+  <data name="EnterprisePlan" xml:space="preserve"><value>Global scale, governance and dedicated support.</value></data>
+  <data name="Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="ContactText" xml:space="preserve"><value>Reach us at hello@triad-io.com for tailored proposals.</value></data>
+</root>

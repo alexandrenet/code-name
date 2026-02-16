@@ -1,4 +1,4 @@
-# Secrets and Production Config
+﻿# Secrets and Production Config
 
 ## Required keys
 
@@ -10,10 +10,10 @@
 ## Local development (user-secrets)
 
 ```powershell
-dotnet user-secrets set "Jwt:SigningKey" "<long-random-key>" --project src/CodeName.Api
-dotnet user-secrets set "Mongo:ConnectionString" "mongodb://localhost:27017" --project src/CodeName.Api
-dotnet user-secrets set "AiProviders:Gemini:ApiKey" "<gemini-key>" --project src/CodeName.Api
-dotnet user-secrets set "AiProviders:OpenAi:ApiKey" "<openai-key>" --project src/CodeName.Api
+dotnet user-secrets set "Jwt:SigningKey" "<long-random-key>" --project src/Triad.Io.Api
+dotnet user-secrets set "Mongo:ConnectionString" "mongodb://localhost:27017" --project src/Triad.Io.Api
+dotnet user-secrets set "AiProviders:Gemini:ApiKey" "<gemini-key>" --project src/Triad.Io.Api
+dotnet user-secrets set "AiProviders:OpenAi:ApiKey" "<openai-key>" --project src/Triad.Io.Api
 ```
 
 ## Production
@@ -30,3 +30,4 @@ Use environment variables (or managed vault):
 ## Runtime validation
 
 API startup fails fast if `Jwt:SigningKey` or `Mongo:ConnectionString` is still placeholder/missing.
+

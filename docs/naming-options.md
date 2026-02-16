@@ -1,6 +1,6 @@
 # Product Naming Candidates
 
-Recommended: **AppForge AI**
+Recommended: **Triad-IO**
 
 Other options:
 

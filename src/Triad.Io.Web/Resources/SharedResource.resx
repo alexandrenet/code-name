@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value></resheader>
+  <data name="Brand" xml:space="preserve"><value>Triad-IO</value></data>
+  <data name="Login" xml:space="preserve"><value>Login</value></data>
+  <data name="Onboarding" xml:space="preserve"><value>Onboarding</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="CreateAccount" xml:space="preserve"><value>Create account</value></data>
+  <data name="BusinessName" xml:space="preserve"><value>Business name</value></data>
+  <data name="DocumentNumber" xml:space="preserve"><value>Document number</value></data>
+  <data name="ContactName" xml:space="preserve"><value>Contact name</value></data>
+  <data name="ContactEmail" xml:space="preserve"><value>Contact email</value></data>
+  <data name="AcceptTrial" xml:space="preserve"><value>Accept 30-day trial agreement</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Security" xml:space="preserve"><value>Security</value></data>
+  <data name="Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Chat" xml:space="preserve"><value>Chat</value></data>
+  <data name="Logout" xml:space="preserve"><value>Logout</value></data>
+  <data name="Workspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="SubscriptionJourney" xml:space="preserve"><value>Subscription journey</value></data>
+  <data name="AiChat" xml:space="preserve"><value>AI Chat</value></data>
+</root>

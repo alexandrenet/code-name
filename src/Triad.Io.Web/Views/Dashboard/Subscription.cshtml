@@ -1,0 +1,11 @@
+﻿@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<Triad.Io.Web.SharedResource> L
+@{
+    ViewData["Title"] = L["SubscriptionJourney"];
+}
+
+<section class="surface">
+    <h1>@L["SubscriptionJourney"]</h1>
+    <p>After the 30-day trial, select Basic, Pro or Enterprise plan in this area.</p>
+</section>
+

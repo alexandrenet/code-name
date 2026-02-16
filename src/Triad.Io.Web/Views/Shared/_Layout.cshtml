@@ -1,0 +1,32 @@
+﻿@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<Triad.Io.Web.SharedResource> L
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @L["Brand"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="shell-topbar">
+    <a asp-controller="Dashboard" asp-action="Index" class="brand">@L["Brand"]</a>
+    <nav>
+        <a asp-controller="Dashboard" asp-action="Security">@L["Security"]</a>
+        <a asp-controller="Dashboard" asp-action="Subscription">@L["Plans"]</a>
+        <a asp-controller="Dashboard" asp-action="Chat">@L["Chat"]</a>
+    </nav>
+    <form asp-controller="Account" asp-action="Logout" method="post">
+        <button class="btn btn-outline-dark btn-sm" type="submit">@L["Logout"]</button>
+    </form>
+</header>
+<main class="container py-4">
+    @RenderBody()
+</main>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

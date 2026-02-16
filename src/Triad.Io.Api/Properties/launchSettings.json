@@ -1,0 +1,21 @@
+﻿{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5282",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Mongo__ConnectionString": "mongodb://localhost:27017",
+        "Mongo__DatabaseName": "triad-io_appbuilder_dev",
+        "Jwt__Issuer": "Triad.IoDev",
+        "Jwt__Audience": "Triad.IoClientsDev",
+        "Jwt__SigningKey": "DEV_ONLY_LOCAL_DEBUG_SIGNING_KEY_CHANGE_ME_1234567890",
+        "Jwt__ExpirationMinutes": "240"
+      }
+    }
+  }
+}
+

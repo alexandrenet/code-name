@@ -1,0 +1,14 @@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<CodeName.Web.SharedResource> L
+@{
+    ViewData["Title"] = L["Security"];
+}
+
+<section class="surface">
+    <h1>@L["Security"]</h1>
+    <ul>
+        <li>Invite users</li>
+        <li>Define profiles and permissions</li>
+        <li>Review session and access history</li>
+    </ul>
+</section>

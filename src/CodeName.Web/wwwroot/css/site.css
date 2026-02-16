@@ -1,0 +1,92 @@
+:root {
+  --bg: #f8f5ef;
+  --ink: #1b2430;
+  --card: #ffffff;
+  --accent: #e26f2d;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(160deg, #f2f8f4 0%, var(--bg) 60%, #f9ece3 100%);
+  color: var(--ink);
+}
+
+.shell-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid #ddd3c4;
+  padding: 0.9rem 1rem;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.brand {
+  color: #0d4a5a;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+nav {
+  display: flex;
+  gap: 0.75rem;
+}
+
+nav a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.surface {
+  background: var(--card);
+  border-radius: 14px;
+  border: 1px solid #e2d9cb;
+  padding: 1.2rem;
+}
+
+.tiles {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tile {
+  display: block;
+  padding: 1rem;
+  text-decoration: none;
+  color: var(--ink);
+  border-radius: 12px;
+  border: 1px solid #dccfbf;
+  background: #fff;
+}
+
+.card-shell {
+  max-width: 540px;
+  margin: 1.5rem auto;
+  padding: 1.2rem;
+  background: #fff;
+  border: 1px solid #ddd4c6;
+  border-radius: 12px;
+}
+
+.grid-form {
+  display: grid;
+  gap: .55rem;
+}
+
+.checks {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 900px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+
+  nav {
+    display: none;
+  }
+}

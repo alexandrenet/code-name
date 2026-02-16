@@ -1,0 +1,47 @@
+using CodeName.Api.Contracts;
+using CodeName.Api.Extensions;
+using CodeName.Api.Infrastructure.Mongo;
+using CodeName.Domain.Plans;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MongoDB.Driver;
+
+namespace CodeName.Api.Controllers;
+
+[ApiController]
+[Authorize]
+[Route("api/[controller]")]
+public sealed class SubscriptionController(MongoContext context) : ControllerBase
+{
+    [HttpPost("activate")]
+    public async Task<ActionResult> Activate([FromBody] ActivatePlanRequest request, CancellationToken cancellationToken)
+    {
+        var tenantId = User.GetTenantId();
+        var tenantPrefix = User.GetTenantPrefix();
+        if (string.IsNullOrWhiteSpace(tenantId))
+        {
+            return Unauthorized();
+        }
+
+        var plan = await context.Plans.Find(x => x.Id == request.PlanId).FirstOrDefaultAsync(cancellationToken);
+        if (plan is null)
+        {
+            return NotFound("Plan not found.");
+        }
+
+        var filter = Builders<TenantSubscription>.Filter.Where(x => x.TenantId == tenantId);
+        var subscription = new TenantSubscription
+        {
+            TenantId = tenantId,
+            TenantPrefix = tenantPrefix,
+            PlanId = plan.Id,
+            ActivatedAtUtc = DateTime.UtcNow,
+            ExpiresAtUtc = DateTime.UtcNow.AddMonths(1),
+            IsActive = true,
+            UpdatedAtUtc = DateTime.UtcNow
+        };
+
+        await context.TenantSubscriptions.ReplaceOneAsync(filter, subscription, new ReplaceOptions { IsUpsert = true }, cancellationToken);
+        return Ok(subscription);
+    }
+}

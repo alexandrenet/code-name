@@ -1,0 +1,38 @@
+@model CodeName.Web.ViewModels.RegisterTenantViewModel
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<CodeName.Web.SharedResource> L
+@{
+    ViewData["Title"] = L["Onboarding"];
+}
+
+<div class="card-shell">
+    <h1>@L["Onboarding"]</h1>
+    @if (ViewBag.Error is not null)
+    {
+        <p class="text-danger">@ViewBag.Error</p>
+    }
+    <form method="post" class="grid-form">
+        <label>@L["BusinessName"]</label>
+        <input asp-for="BusinessName" class="form-control" />
+
+        <label>@L["DocumentNumber"]</label>
+        <input asp-for="DocumentNumber" class="form-control" />
+
+        <label>@L["ContactName"]</label>
+        <input asp-for="ContactName" class="form-control" />
+
+        <label>@L["ContactEmail"]</label>
+        <input asp-for="ContactEmail" class="form-control" />
+
+        <label>@L["Password"] (min 8 chars)</label>
+        <input asp-for="Password" type="password" class="form-control" />
+
+        <div class="checks">
+            <label><input asp-for="IsLegalEntity" /> Legal entity</label>
+            <label><input asp-for="EnableTwoFactor" /> Enable 2FA</label>
+            <label><input asp-for="AcceptTrialAgreement" /> @L["AcceptTrial"]</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-2">@L["CreateAccount"]</button>
+    </form>
+</div>

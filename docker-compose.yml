@@ -1,0 +1,49 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/CodeName.Api/Dockerfile
+    container_name: appforge-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Mongo__ConnectionString: mongodb://host.docker.internal:27017
+      Mongo__DatabaseName: codename_appbuilder_dev
+      Jwt__Issuer: CodeNameDev
+      Jwt__Audience: CodeNameClientsDev
+      Jwt__SigningKey: DEV_ONLY_DOCKER_SIGNING_KEY_CHANGE_ME_1234567890
+      Jwt__ExpirationMinutes: 240
+      AiProviders__DefaultProvider: Gemini
+      AiProviders__EnableFallbackResponses: true
+      AiProviders__Gemini__ApiKey: ${GEMINI_API_KEY:-}
+      AiProviders__OpenAi__ApiKey: ${OPENAI_API_KEY:-}
+    ports:
+      - "5100:8080"
+
+  site:
+    build:
+      context: .
+      dockerfile: src/CodeName.Site/Dockerfile
+    container_name: appforge-site
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      WebApp__BaseUrl: http://localhost:5300
+    ports:
+      - "5200:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: src/CodeName.Web/Dockerfile
+    container_name: appforge-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Api__BaseUrl: http://api:8080/
+    ports:
+      - "5300:8080"

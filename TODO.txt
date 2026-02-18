@@ -1,0 +1,32 @@
+﻿Vamos iniciar um novo projeto, que será uma aplicação .net Web, com o proposito, "faça voçê mesmo". Ainda precisamos definir um nome sugestivo, moderno e comercial.
+
+O objetivo é da aplicação permitir que o usuário crie sua aplicação com ajudar da IA.
+
+Então teremos um core definido com o seguinte escopo:
+
+1 - O portal da aplicação, landingpage com detalhes do produto, demonstrações de funcionalidades, documentação, depoimentos de clientes, tabela de planos e preços, contato e a possibilidade de fazer o login na aplicação ou criar uma nova conta.
+OK - 2 - O cadastro da conta, o nosso cliente vai fazer o seu cadastro/onboarding, colocando dados de pessoa física ou jurídica, um cadastro completo, com 2 fatores de autorização, assinatura de termo e etc. O cliente assina um termo que 
+ele vai utilizar a ferramento por 30 dias, e na sequencia deverá fazer a assinatura de um dos planos.
+3 - Jornada de assinatura de plano que o cliente vai fazer depois que expirar os 30 dias, ou seja, essa jornada será na area logada;
+OK - 4 - Login, será feito por email e senha de 8 digitos. Toda comunição com API deverá utilizar token JWT, e as transações com criptografia, solução totalmente segura.
+OK - 5 - Solução será dividida em N camadas, sendo: API, Domain, Site (portal), Web (Sistema)
+6 - Após entrar na solução, o cliente terá acesso a um menu de segurança onde poderá cadastrar(invite) usuários, definir perfil de acesso e permissões.
+7 - Teremos também a cessão de administrador, que terá visão de todos os clientes, e todas as suas configurações. Ou seja, o admin irá ver o cliente, e os usuários deste cliente. tudo relacionado aquele cliente/empresa.
+8 - Terá um chat conectado a uma IA que poderá ser o OpenIA ou Gemini, podemos adotar o Gemini como default.
+9 - Na visão do admin, teremos um cadastro de agentes, que vão ser disponibilizados para os clientes selecionarem no chat durante a interação. Este cadastro deveremos selecionar o plano que o agente estará visivel, ou se ele será 
+genérico (atende a todos os planos). Terá um nome, e terá o formulário de conhecimento e base de dados que vamos alimentar. Colocando o que poderá ser feito, baseado em templates, o que jamais poderá ser feito.
+10 - Teremos diversos agentes cadastrados, cada um com um proposito diferente, inteligencia diferente, disponivel por plano. O cliente com o plano básico ficará restrito a alguns recursos que o agente poderá atender. então o agente 
+será compativel com cada plano.
+OK - 11 - Toda essa modelagem deve ser constuida e criada a estrutura no mongodb.
+OK - 12 - Todas as boas práticas de desenvolvimento devem ser aplicadas no projeto.
+13 - Utilizar um template gratuito de aplicações web compativel com .net razor que você encontrar.
+OK - 14 - Todo codigo deve ser escrito em ingles, e como será uma aplicação global, teremos um arquivo de string para controlar todos os labels e mensagens apresentadas ao usuário. Teremos os idiomas Inglês, Português-BR e Espanhol.
+15 - As aplicações devem ser responsivas, pois poderão ser abertas em dispositivos moveis.
+16 - A nossa IA deverá ser capaz de criar jornadas completas desde a interface até a collection e registros na base de dados. Então estou avaliando o uso de reflection do .net para permitir que a solução seja criada em tempo 
+de execução. Para isso quando uma conta é criada lá no onboarding, 
+é gerado um prefixo que deverá ser único, e irá acompanhar tudo que a conta criar. Um diretório com o prefixo será criado, e tudo que nascer será salvo e armazenada com o nome. Exemplo, se for criado um CRUD de cores, 
+teremos classes/telas neste formato: "PREFIXO-screen-nome-da-tela", "PREFIXO-class-nome-da-classe", "PREFIXO-collection-nome-da-collection" e etc.
+OK - 17 - Teremos que criar um repositório no github, com as branchs: main(default), develop
+OK - 18 - Toda a solução deverá ser rica em documentação, seja a doc que será publicada no portal, quanto a doc que teremos no readme no github.
+19 - Implementar o upgrade de plano, com o plano ainda valido, e depois de expirado.
+20 - Jornada de recuperar senha.

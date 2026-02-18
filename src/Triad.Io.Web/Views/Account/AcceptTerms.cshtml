@@ -1,0 +1,27 @@
+@model Triad.Io.Web.ViewModels.AcceptTermsViewModel
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<Triad.Io.Web.SharedResource> L
+@{
+    ViewData["Title"] = L["ActivationStepTermsTitle"];
+}
+
+<div class="card-shell">
+    <h1>@L["ActivationStepTermsTitle"]</h1>
+    <p>@L["ActivationStepTermsInstructions"]</p>
+
+    @if (ViewBag.Error is not null)
+    {
+        <p class="text-danger">@ViewBag.Error</p>
+    }
+
+    <div class="terms-box p-0">
+        <iframe src="@Model.TermsPdfUrl" title="@L["ActivationStepTermsTitle"]" class="terms-frame"></iframe>
+    </div>
+    <p class="mt-2"><a href="@Model.TermsPdfUrl" target="_blank" rel="noopener">@L["OpenTermsPdf"]</a></p>
+
+    <form method="post" class="grid-form mt-3">
+        <input asp-for="RegistrationId" type="hidden" />
+        <input asp-for="ActivationToken" type="hidden" />
+        <button type="submit" class="btn btn-primary">@L["AgreeAndFinish"]</button>
+    </form>
+</div>

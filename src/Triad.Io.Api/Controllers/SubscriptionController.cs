@@ -29,19 +29,23 @@ public sealed class SubscriptionController(MongoContext context) : ControllerBas
             return NotFound("Plan not found.");
         }
 
-        var filter = Builders<TenantSubscription>.Filter.Where(x => x.TenantId == tenantId);
-        var subscription = new TenantSubscription
+        var filter = Builders<AccountPlanSubscription>.Filter.Where(x => x.AccountId == tenantId);
+        var subscription = new AccountPlanSubscription
         {
-            TenantId = tenantId,
+            AccountId = tenantId,
             TenantPrefix = tenantPrefix,
             PlanId = plan.Id,
-            ActivatedAtUtc = DateTime.UtcNow,
-            ExpiresAtUtc = DateTime.UtcNow.AddMonths(1),
+            PlanName = plan.Name,
+            ContractedAtUtc = DateTime.UtcNow,
+            ValidUntilUtc = DateTime.UtcNow.AddMonths(1),
+            ContractedByUserId = User.GetUserId(),
+            ContractedByUserEmail = User.GetUserEmail(),
+            IsTrial = false,
             IsActive = true,
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        await context.TenantSubscriptions.ReplaceOneAsync(filter, subscription, new ReplaceOptions { IsUpsert = true }, cancellationToken);
+        await context.AccountPlanSubscriptions.ReplaceOneAsync(filter, subscription, new ReplaceOptions { IsUpsert = true }, cancellationToken);
         return Ok(subscription);
     }
 }

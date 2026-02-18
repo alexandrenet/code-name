@@ -15,8 +15,8 @@ public sealed class AgentsController(MongoContext context) : ControllerBase
     public async Task<ActionResult> GetAvailable(CancellationToken cancellationToken)
     {
         var tenantId = User.GetTenantId();
-        var subscription = await context.TenantSubscriptions
-            .Find(x => x.TenantId == tenantId && x.IsActive)
+        var subscription = await context.AccountPlanSubscriptions
+            .Find(x => x.AccountId == tenantId && x.IsActive)
             .FirstOrDefaultAsync(cancellationToken);
 
         var planId = subscription?.PlanId;

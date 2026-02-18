@@ -9,6 +9,8 @@
 - `tenant_subscriptions`
 - `agents`
 - `onboarding_agreements`
+- `registration_requests`
+- `email_verification_codes`
 
 ## Tenant Runtime Collections
 

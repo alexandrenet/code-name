@@ -7,6 +7,7 @@
   <data name="Brand" xml:space="preserve"><value>Triad-IO</value></data>
   <data name="Login" xml:space="preserve"><value>Login</value></data>
   <data name="Onboarding" xml:space="preserve"><value>Onboarding</value></data>
+  <data name="CreateYourAccountTitle" xml:space="preserve"><value>Create your account</value></data>
   <data name="Email" xml:space="preserve"><value>Email</value></data>
   <data name="Password" xml:space="preserve"><value>Password</value></data>
   <data name="CreateAccount" xml:space="preserve"><value>Create account</value></data>
@@ -23,4 +24,58 @@
   <data name="Workspace" xml:space="preserve"><value>Workspace</value></data>
   <data name="SubscriptionJourney" xml:space="preserve"><value>Subscription journey</value></data>
   <data name="AiChat" xml:space="preserve"><value>AI Chat</value></data>
+  <data name="DocumentType" xml:space="preserve"><value>Document type</value></data>
+  <data name="Country" xml:space="preserve"><value>Country</value></data>
+  <data name="Region" xml:space="preserve"><value>Region</value></data>
+  <data name="FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="PhoneNumber" xml:space="preserve"><value>Phone number</value></data>
+  <data name="RegistrationCompletedTitle" xml:space="preserve"><value>Registration completed</value></data>
+  <data name="RegistrationCompletedMessage" xml:space="preserve"><value>Your registration was completed successfully.</value></data>
+  <data name="RegistrationEmailSentPrefix" xml:space="preserve"><value>We sent an e-mail to</value></data>
+  <data name="RegistrationEmailSentSuffix" xml:space="preserve"><value>with your activation link.</value></data>
+  <data name="RegistrationOpenEmailLink" xml:space="preserve"><value>Open the link from your e-mail to continue and complete access.</value></data>
+  <data name="ActivateAccountTitle" xml:space="preserve"><value>Activate account</value></data>
+  <data name="ActivateAccountInstructions" xml:space="preserve"><value>Enter the code received by e-mail, create your password, and accept the terms to continue.</value></data>
+  <data name="ValidationCode" xml:space="preserve"><value>Validation code</value></data>
+  <data name="PasswordMinChars" xml:space="preserve"><value>Password (min 8 chars)</value></data>
+  <data name="AcceptTermsOfUse" xml:space="preserve"><value>I have read and accept the terms of use.</value></data>
+  <data name="CompleteRegistration" xml:space="preserve"><value>Complete registration</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Invalid credentials.</value></data>
+  <data name="RegistrationFailed" xml:space="preserve"><value>Registration failed.</value></data>
+  <data name="CompleteRegistrationFailed" xml:space="preserve"><value>Could not complete registration.</value></data>
+  <data name="ActivationStepCodeTitle" xml:space="preserve"><value>Activate your account - Step 1 of 3</value></data>
+  <data name="ActivationStepCodeInstructions" xml:space="preserve"><value>Enter the one-time code received by e-mail to continue.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="ActivationStepPasswordTitle" xml:space="preserve"><value>Create your password - Step 2 of 3</value></data>
+  <data name="ActivationStepPasswordInstructions" xml:space="preserve"><value>Set your access password and confirm the same password.</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="ActivationStepTermsTitle" xml:space="preserve"><value>Terms of use - Step 3 of 3</value></data>
+  <data name="ActivationStepTermsInstructions" xml:space="preserve"><value>Read the full terms of use. Click the final button to agree and finish activation.</value></data>
+  <data name="TermsFullText" xml:space="preserve"><value>TRIAD.IO TERMS OF USE\n\n1. Purpose\nTriad.Io provides digital tools and AI-assisted resources to help users build and manage software journeys.\n\n2. Trial period\nYour account may include a 30-day trial, after which subscription may be required according to your selected plan.\n\n3. Acceptable use\nYou agree not to use the platform for illegal activity, abuse, fraud, or unauthorized access attempts.\n\n4. Privacy and security\nYou are responsible for keeping your credentials safe and for activities performed under your account.\n\n5. Data processing\nTriad.Io may process operational and interaction data to provide and improve the service.\n\n6. Service updates\nFeatures, limits, and plans may evolve over time. Material changes may be communicated in platform channels.\n\n7. Suspension and termination\nTriad.Io may suspend access in case of policy violations, abuse, or legal requirements.\n\n8. Limitation of liability\nThe service is provided under applicable legal limits and may have temporary interruptions.\n\n9. Contact\nFor legal or support requests, use official Triad.Io support channels.\n\nBy clicking the final button, you confirm that you have read and agree with these terms.</value></data>
+  <data name="AgreeAndFinish" xml:space="preserve"><value>I agree and finish</value></data>
+  <data name="InvalidValidationCode" xml:space="preserve"><value>Invalid or expired validation code.</value></data>
+  <data name="SetPasswordFailed" xml:space="preserve"><value>Could not set password.</value></data>
+  <data name="OpenTermsPdf" xml:space="preserve"><value>Open terms PDF in a new tab</value></data>
+  <data name="ValidationRequired" xml:space="preserve"><value>This field is required.</value></data>
+  <data name="ValidationRequiredField" xml:space="preserve"><value>{0} is required.</value></data>
+  <data name="ValidationEmailInvalid" xml:space="preserve"><value>Please enter a valid e-mail address.</value></data>
+  <data name="EmailAlreadyInUse" xml:space="preserve"><value>E-mail already in use.</value></data>
+  <data name="DocumentAlreadyInUse" xml:space="preserve"><value>Document already in use.</value></data>
+  <data name="RegistrationAlreadyStarted" xml:space="preserve"><value>Registration already started for this e-mail or document.</value></data>
+  <data name="InvalidDocumentForRegion" xml:space="preserve"><value>Invalid document for selected region.</value></data>
+  <data name="FullNameAndPhoneRequired" xml:space="preserve"><value>Full name and phone number are required.</value></data>
+  <data name="EmailRequired" xml:space="preserve"><value>E-mail is required.</value></data>
+  <data name="ApiUnavailable" xml:space="preserve"><value>Could not connect to API service.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Forgot password</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Password recovery</value></data>
+  <data name="ForgotPasswordInstructions" xml:space="preserve"><value>Enter your e-mail to receive a recovery code.</value></data>
+  <data name="ForgotPasswordFailed" xml:space="preserve"><value>Could not process password recovery.</value></data>
+  <data name="SendRecoveryEmail" xml:space="preserve"><value>Send recovery e-mail</value></data>
+  <data name="ForgotPasswordSentTitle" xml:space="preserve"><value>Recovery e-mail sent</value></data>
+  <data name="ForgotPasswordSentMessage" xml:space="preserve"><value>If the e-mail exists, a recovery message was sent.</value></data>
+  <data name="ForgotPasswordSentInstructions" xml:space="preserve"><value>Open the link in your e-mail, validate the code, and create your new password.</value></data>
+  <data name="ResetStepCodeTitle" xml:space="preserve"><value>Recover your password - Step 1 of 2</value></data>
+  <data name="ResetStepCodeInstructions" xml:space="preserve"><value>Enter the one-time code received by e-mail to continue.</value></data>
+  <data name="ResetStepPasswordTitle" xml:space="preserve"><value>Create a new password - Step 2 of 2</value></data>
+  <data name="ResetStepPasswordInstructions" xml:space="preserve"><value>Set your new password and confirm it to complete access.</value></data>
 </root>

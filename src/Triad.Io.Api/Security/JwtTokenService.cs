@@ -23,7 +23,7 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options)
         {
             new(JwtRegisteredClaimNames.Sub, user.Id),
             new(JwtRegisteredClaimNames.Email, user.Email),
-            new("tenant_id", user.TenantId),
+            new("tenant_id", user.AccountId),
             new("tenant_prefix", user.TenantPrefix),
             new(ClaimTypes.Role, user.Role.ToString())
         };
@@ -40,8 +40,10 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options)
             AccessToken = new JwtSecurityTokenHandler().WriteToken(token),
             ExpiresAtUtc = expiresAt,
             Role = user.Role.ToString(),
-            TenantId = user.TenantId,
-            TenantPrefix = user.TenantPrefix
+            TenantId = user.AccountId,
+            TenantPrefix = user.TenantPrefix,
+            PreferredCulture = user.PreferredCulture,
+            PreferredRegionCode = user.PreferredRegionCode
         };
     }
 }

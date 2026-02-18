@@ -20,6 +20,24 @@
 
         <button type="submit" class="btn btn-primary mt-3">@L["Login"]</button>
         <a class="btn btn-link mt-3" asp-action="Register">@L["CreateAccount"]</a>
+        <a class="btn btn-link mt-3" asp-action="ForgotPassword" id="forgotPasswordLink">@L["ForgotPassword"]</a>
     </form>
 </div>
+
+<script>
+    (function () {
+        const emailInput = document.getElementById('Email');
+        const forgotLink = document.getElementById('forgotPasswordLink');
+        if (!emailInput || !forgotLink) return;
+
+        forgotLink.addEventListener('click', function (event) {
+            event.preventDefault();
+            const email = (emailInput.value || '').trim();
+            const url = email
+                ? `${forgotLink.getAttribute('href')}?email=${encodeURIComponent(email)}`
+                : forgotLink.getAttribute('href');
+            window.location.href = url;
+        });
+    })();
+</script>
 

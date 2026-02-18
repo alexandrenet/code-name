@@ -1,0 +1,13 @@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<Triad.Io.Web.SharedResource> L
+@{
+    ViewData["Title"] = L["RegistrationCompletedTitle"];
+    var maskedEmail = ViewBag.MaskedEmail as string ?? "***";
+}
+
+<div class="card-shell">
+    <h1>@L["RegistrationCompletedTitle"]</h1>
+    <p>@L["RegistrationCompletedMessage"]</p>
+    <p>@L["RegistrationEmailSentPrefix"] <strong>@maskedEmail</strong> @L["RegistrationEmailSentSuffix"]</p>
+    <p>@L["RegistrationOpenEmailLink"]</p>
+</div>

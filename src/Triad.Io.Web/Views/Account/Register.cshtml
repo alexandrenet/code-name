@@ -1,39 +1,568 @@
-﻿@model Triad.Io.Web.ViewModels.RegisterTenantViewModel
+@model Triad.Io.Web.ViewModels.RegisterTenantViewModel
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<Triad.Io.Web.SharedResource> L
 @{
-    ViewData["Title"] = L["Onboarding"];
+    ViewData["Title"] = L["CreateYourAccountTitle"];
 }
 
 <div class="card-shell">
-    <h1>@L["Onboarding"]</h1>
+    <h1>@L["CreateYourAccountTitle"]</h1>
     @if (ViewBag.Error is not null)
     {
         <p class="text-danger">@ViewBag.Error</p>
     }
     <form method="post" class="grid-form">
-        <label>@L["BusinessName"]</label>
-        <input asp-for="BusinessName" class="form-control" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <label>@L["Region"]</label>
+        <input asp-for="CountryCode" type="hidden" id="countryCode" />
+        <div class="country-picker" id="countryPicker">
+            <button type="button" class="form-control country-picker-toggle" id="countryToggle"></button>
+            <div class="country-picker-menu" id="countryMenu"></div>
+        </div>
+        <span asp-validation-for="CountryCode" class="text-danger"></span>
+
+        <label>@L["DocumentType"]</label>
+        <select asp-for="DocumentType" class="form-control" id="documentType"
+                data-val="true" data-val-required="@L["ValidationRequiredField", L["DocumentType"]]"></select>
+        <span asp-validation-for="DocumentType" class="text-danger"></span>
 
         <label>@L["DocumentNumber"]</label>
-        <input asp-for="DocumentNumber" class="form-control" />
+        <input asp-for="DocumentNumber" class="form-control" id="documentNumber"
+               data-val="true" data-val-required="@L["ValidationRequiredField", L["DocumentNumber"]]" />
+        <span asp-validation-for="DocumentNumber" class="text-danger"></span>
 
-        <label>@L["ContactName"]</label>
-        <input asp-for="ContactName" class="form-control" />
+        <label>@L["FullName"]</label>
+        <input asp-for="FullName" class="form-control"
+               data-val="true" data-val-required="@L["ValidationRequiredField", L["FullName"]]" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
 
-        <label>@L["ContactEmail"]</label>
-        <input asp-for="ContactEmail" class="form-control" />
-
-        <label>@L["Password"] (min 8 chars)</label>
-        <input asp-for="Password" type="password" class="form-control" />
-
-        <div class="checks">
-            <label><input asp-for="IsLegalEntity" /> Legal entity</label>
-            <label><input asp-for="EnableTwoFactor" /> Enable 2FA</label>
-            <label><input asp-for="AcceptTrialAgreement" /> @L["AcceptTrial"]</label>
+        <label>@L["PhoneNumber"]</label>
+        <input asp-for="PhoneNumber" type="hidden" id="phoneNumber" />
+        <div class="input-group">
+            <span class="input-group-text text-muted" id="phonePrefix">+55</span>
+            <input type="text" class="form-control" id="phoneNumberLocal" autocomplete="tel" />
         </div>
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+
+        <label>@L["Email"]</label>
+        <input asp-for="Email" type="email" class="form-control"
+               data-val="true"
+               data-val-required="@L["ValidationRequiredField", L["Email"]]"
+               data-val-email="@L["ValidationEmailInvalid"]" />
+        <span asp-validation-for="Email" class="text-danger"></span>
 
         <button type="submit" class="btn btn-primary mt-2">@L["CreateAccount"]</button>
     </form>
 </div>
 
+<script>
+    (function () {
+        const form = document.querySelector('form.grid-form');
+        const countryInput = document.getElementById('countryCode');
+        const countryPicker = document.getElementById('countryPicker');
+        const countryToggle = document.getElementById('countryToggle');
+        const countryMenu = document.getElementById('countryMenu');
+        const typeInput = document.getElementById('documentType');
+        const documentInput = document.getElementById('documentNumber');
+        const phoneInput = document.getElementById('phoneNumber');
+        const phoneLocalInput = document.getElementById('phoneNumberLocal');
+        const phonePrefix = document.getElementById('phonePrefix');
+        const phoneValidation = document.querySelector("[data-valmsg-for='PhoneNumber']");
+        const requiredMessage = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["ValidationRequiredField", L["PhoneNumber"]].Value));
+        const currentLocale = (document.documentElement.lang || 'en').trim();
+        let orderedCountries = [];
+
+        const explicitRules = {
+            BR: {
+                documents: ['CPF', 'CNPJ'],
+                documentMaskByType: {
+                    CPF: value => formatByPattern(value, '000.000.000-00'),
+                    CNPJ: value => formatByPattern(value, '00.000.000/0000-00')
+                },
+                documentPlaceholderByType: {
+                    CPF: '000.000.000-00',
+                    CNPJ: '00.000.000/0000-00'
+                },
+                phonePrefix: '+55',
+                phoneMask: value => formatByPattern(value, '(00) 00000-0000'),
+                phonePattern: '(00) 00000-0000'
+            },
+            US: {
+                documents: ['SSN', 'EIN'],
+                documentMaskByType: {
+                    SSN: value => formatByPattern(value, '000-00-0000'),
+                    EIN: value => formatByPattern(value, '00-0000000')
+                },
+                documentPlaceholderByType: {
+                    SSN: '000-00-0000',
+                    EIN: '00-0000000'
+                },
+                phonePrefix: '+1',
+                phoneMask: value => formatByPattern(value, '(000) 000-0000'),
+                phonePattern: '(000) 000-0000'
+            },
+            AR: {
+                documents: ['DNI', 'CUIT'],
+                documentMaskByType: {
+                    DNI: value => formatByPattern(value, '00.000.000'),
+                    CUIT: value => formatByPattern(value, '00-00000000-0')
+                },
+                documentPlaceholderByType: {
+                    DNI: '00.000.000',
+                    CUIT: '00-00000000-0'
+                },
+                phonePrefix: '+54',
+                phoneMask: value => formatByPattern(value, '00 0000-0000'),
+                phonePattern: '00 0000-0000'
+            },
+            MX: {
+                documents: ['CURP', 'RFC'],
+                documentMaskByType: {
+                    CURP: value => alphaNumericOnly(value).slice(0, 18),
+                    RFC: value => alphaNumericOnly(value).slice(0, 13)
+                },
+                documentPlaceholderByType: {
+                    CURP: 'CURP (18)',
+                    RFC: 'RFC (12-13)'
+                },
+                phonePrefix: '+52',
+                phoneMask: value => formatByPattern(value, '000 000 0000'),
+                phonePattern: '000 000 0000'
+            },
+            CL: {
+                documents: ['RUT'],
+                documentMaskByType: { RUT: value => formatByPattern(value, '00.000.000-0') },
+                documentPlaceholderByType: { RUT: '00.000.000-0' },
+                phonePrefix: '+56',
+                phoneMask: value => formatByPattern(value, '0 0000 0000'),
+                phonePattern: '0 0000 0000'
+            },
+            CO: {
+                documents: ['NIT'],
+                documentMaskByType: { NIT: value => digitsOnly(value).slice(0, 10) },
+                documentPlaceholderByType: { NIT: 'NIT (9-10)' },
+                phonePrefix: '+57',
+                phoneMask: value => formatByPattern(value, '000 000 0000'),
+                phonePattern: '000 000 0000'
+            },
+            PE: {
+                documents: ['DNI', 'RUC'],
+                documentMaskByType: {
+                    DNI: value => digitsOnly(value).slice(0, 8),
+                    RUC: value => digitsOnly(value).slice(0, 11)
+                },
+                documentPlaceholderByType: {
+                    DNI: 'DNI (8)',
+                    RUC: 'RUC (11)'
+                },
+                phonePrefix: '+51',
+                phoneMask: value => formatByPattern(value, '000 000 000'),
+                phonePattern: '000 000 000'
+            },
+            CA: {
+                documents: ['SIN'],
+                documentMaskByType: { SIN: value => formatByPattern(value, '000-000-000') },
+                documentPlaceholderByType: { SIN: '000-000-000' },
+                phonePrefix: '+1',
+                phoneMask: value => formatByPattern(value, '(000) 000-0000'),
+                phonePattern: '(000) 000-0000'
+            },
+            ES: {
+                documents: ['DNI', 'NIE'],
+                documentMaskByType: {
+                    DNI: value => alphaNumericOnly(value).slice(0, 9),
+                    NIE: value => alphaNumericOnly(value).slice(0, 9)
+                },
+                documentPlaceholderByType: {
+                    DNI: 'DNI (9)',
+                    NIE: 'NIE (9)'
+                },
+                phonePrefix: '+34',
+                phoneMask: value => formatByPattern(value, '000 000 000'),
+                phonePattern: '000 000 000'
+            },
+            PT: {
+                documents: ['NIF'],
+                documentMaskByType: { NIF: value => digitsOnly(value).slice(0, 9) },
+                documentPlaceholderByType: { NIF: 'NIF (9)' },
+                phonePrefix: '+351',
+                phoneMask: value => formatByPattern(value, '000 000 000'),
+                phonePattern: '000 000 000'
+            },
+            IN: {
+                documents: ['AADHAAR', 'PAN'],
+                documentMaskByType: {
+                    AADHAAR: value => formatByPattern(value, '0000 0000 0000'),
+                    PAN: value => alphaNumericOnly(value).slice(0, 10)
+                },
+                documentPlaceholderByType: {
+                    AADHAAR: '0000 0000 0000',
+                    PAN: 'PAN (10)'
+                },
+                phonePrefix: '+91',
+                phoneMask: value => formatByPattern(value, '00000 00000'),
+                phonePattern: '00000 00000'
+            },
+            JP: {
+                documents: ['MYNUMBER'],
+                documentMaskByType: { MYNUMBER: value => formatByPattern(value, '0000-0000-0000') },
+                documentPlaceholderByType: { MYNUMBER: '0000-0000-0000' },
+                phonePrefix: '+81',
+                phoneMask: value => formatByPattern(value, '00 0000 0000'),
+                phonePattern: '00 0000 0000'
+            }
+        };
+
+        const dialingCodeByCountry = {
+            AG: '1', AO: '244', AR: '54', AU: '61', BB: '1', BO: '591', BR: '55', BS: '1', BZ: '501', CA: '1',
+            CL: '56', CO: '57', CR: '506', CU: '53', CV: '238', DM: '1', DO: '1', EC: '593', ES: '34', FJ: '679',
+            FM: '691', GB: '44', GD: '1', GH: '233', GM: '220', GQ: '240', GT: '502', GW: '245', GY: '592', HN: '504',
+            IE: '353', IN: '91', JM: '1', KE: '254', KI: '686', KN: '1', LC: '1', LR: '231', LS: '266', MT: '356',
+            MU: '230', MW: '265', MX: '52', MZ: '258', NA: '264', NG: '234', NI: '505', NZ: '64', PA: '507', PE: '51',
+            PH: '63', PK: '92', PR: '1', PT: '351', PY: '595', RW: '250', SB: '677', SC: '248', SG: '65', SL: '232',
+            SS: '211', ST: '239', SV: '503', SZ: '268', TL: '670', TT: '1', TZ: '255', UG: '256', US: '1', UY: '598',
+            VC: '1', VE: '58', WS: '685', ZA: '27', ZM: '260', ZW: '263'
+        };
+
+        const fallbackRule = countryCode => ({
+            documents: ['NID'],
+            documentMaskByType: { NID: value => alphaNumericOnly(value).slice(0, 20) },
+            documentPlaceholderByType: { NID: 'NID' },
+            phonePrefix: dialingCodeByCountry[countryCode] ? `+${dialingCodeByCountry[countryCode]}` : '+',
+            phoneMask: value => formatInternationalLocal(value),
+            phonePattern: '000 000 0000'
+        });
+
+        function formatInternationalLocal(value) {
+            const digits = digitsOnly(value);
+            const local = digits.slice(0, 12);
+            const grouped = local.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
+            return grouped;
+        };
+
+        function digitsOnly(value) {
+            return (value || '').replace(/\D/g, '');
+        }
+
+        function alphaNumericOnly(value) {
+            return (value || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        }
+
+        function formatByPattern(value, pattern) {
+            const digits = digitsOnly(value);
+            let index = 0;
+            let formatted = '';
+
+            for (let i = 0; i < pattern.length; i++) {
+                const ch = pattern[i];
+                if (ch === '0') {
+                    if (index >= digits.length) {
+                        break;
+                    }
+
+                    formatted += digits[index++];
+                    continue;
+                }
+
+                if (index < digits.length) {
+                    formatted += ch;
+                }
+            }
+
+            return formatted;
+        }
+
+        function codeToFlag(code) {
+            if (!/^[A-Z]{2}$/.test(code)) {
+                return '';
+            }
+
+            return String.fromCodePoint(...code.split('').map(c => 127397 + c.charCodeAt(0)));
+        }
+
+        function getCountryCodes() {
+            // Countries where Portuguese, English, or Spanish is broadly used.
+            return Array.from(new Set([
+                // Portuguese-speaking
+                'AO', 'BR', 'CV', 'GW', 'MZ', 'PT', 'ST', 'TL',
+                // Spanish-speaking
+                'AR', 'BO', 'CL', 'CO', 'CR', 'CU', 'DO', 'EC', 'ES', 'GQ', 'GT', 'HN', 'MX', 'NI', 'PA', 'PE', 'PR', 'PY', 'SV', 'UY', 'VE',
+                // English-speaking
+                'AG', 'AU', 'BB', 'BS', 'BZ', 'CA', 'DM', 'FJ', 'FM', 'GD', 'GH', 'GM', 'GY', 'IE', 'IN', 'JM', 'KE', 'KI', 'KN', 'LC',
+                'LR', 'LS', 'MW', 'MT', 'MU', 'NA', 'NG', 'NZ', 'PH', 'PK', 'RW', 'SB', 'SC', 'SG', 'SL', 'SS', 'SZ', 'TT', 'TZ', 'UG',
+                'US', 'VC', 'WS', 'ZA', 'ZM', 'ZW'
+            ]));
+        }
+
+        function getDefaultCountryByLocale() {
+            const locale = currentLocale.toLowerCase();
+            if (locale.startsWith('pt')) return 'BR';
+            if (locale.startsWith('es')) return 'ES';
+            return 'US';
+        }
+
+        function buildCountrySelect() {
+            const codes = getCountryCodes();
+            const preferred = ['BR', 'US', 'ES'];
+            const modelValue = (countryInput.value || '').toUpperCase();
+            let display = null;
+            try {
+                display = typeof Intl !== 'undefined' && Intl.DisplayNames
+                    ? new Intl.DisplayNames([currentLocale], { type: 'region' })
+                    : null;
+            } catch {
+                display = null;
+            }
+
+            const others = codes
+                .filter(code => !preferred.includes(code))
+                .sort((a, b) => {
+                    const nameA = display ? (display.of(a) || a) : a;
+                    const nameB = display ? (display.of(b) || b) : b;
+                    return nameA.localeCompare(nameB, currentLocale, { sensitivity: 'base' });
+                });
+
+            const orderedCodes = [
+                ...preferred.filter(code => codes.includes(code)),
+                ...others
+            ];
+            orderedCountries = orderedCodes.map(code => {
+                const name = display ? (display.of(code) || code) : code;
+                const flag = codeToFlag(code) || code;
+                return {
+                    code,
+                    name,
+                    flag,
+                    label: `${name} (${code})`.trim()
+                };
+            });
+
+            const topCodes = preferred.filter(code => orderedCodes.includes(code));
+            const remainingCodes = orderedCodes.filter(code => !preferred.includes(code));
+
+            const defaultCountry = getDefaultCountryByLocale();
+            const selectedCode = orderedCodes.includes(modelValue)
+                ? modelValue
+                : (orderedCodes.includes(defaultCountry) ? defaultCountry : orderedCodes[0]);
+            countryInput.value = selectedCode;
+
+            countryMenu.innerHTML = '';
+
+            topCodes.forEach(code => {
+                countryMenu.appendChild(buildCountryButton(code));
+            });
+
+            if (remainingCodes.length > 0) {
+                const divider = document.createElement('div');
+                divider.className = 'country-picker-divider';
+                countryMenu.appendChild(divider);
+            }
+
+            remainingCodes.forEach(code => {
+                countryMenu.appendChild(buildCountryButton(code));
+            });
+
+            updateCountryToggleLabel();
+        }
+
+        function buildCountryButton(code) {
+            const item = orderedCountries.find(c => c.code === code);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'country-picker-item';
+            button.dataset.countryCode = code;
+            const flag = document.createElement('img');
+            flag.className = 'country-flag';
+            flag.src = `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
+            flag.alt = code;
+            flag.loading = 'lazy';
+            flag.referrerPolicy = 'no-referrer';
+
+            const label = document.createElement('span');
+            label.className = 'country-label';
+            label.textContent = item ? item.label : code;
+
+            button.appendChild(flag);
+            button.appendChild(label);
+            button.addEventListener('click', function () {
+                selectCountry(code);
+            });
+            return button;
+        }
+
+        function selectCountry(code) {
+            countryInput.value = code;
+            updateCountryToggleLabel();
+            refreshDocumentTypes();
+            documentInput.value = '';
+            phoneInput.value = '';
+            phoneLocalInput.value = '';
+            applyDocumentMask();
+            applyPhoneMask();
+            closeCountryMenu();
+        }
+
+        function updateCountryToggleLabel() {
+            const code = (countryInput.value || '').toUpperCase();
+            const item = orderedCountries.find(c => c.code === code);
+            countryToggle.innerHTML = '';
+
+            const flag = document.createElement('img');
+            flag.className = 'country-flag';
+            flag.src = `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
+            flag.alt = code;
+            flag.loading = 'lazy';
+            flag.referrerPolicy = 'no-referrer';
+
+            const label = document.createElement('span');
+            label.className = 'country-label';
+            label.textContent = item ? item.label : code;
+
+            countryToggle.appendChild(flag);
+            countryToggle.appendChild(label);
+        }
+
+        function openCountryMenu() {
+            countryPicker.classList.add('open');
+        }
+
+        function closeCountryMenu() {
+            countryPicker.classList.remove('open');
+        }
+
+        function toggleCountryMenu() {
+            if (countryPicker.classList.contains('open')) {
+                closeCountryMenu();
+                return;
+            }
+
+            openCountryMenu();
+        }
+
+        function getCurrentRule() {
+            const code = (countryInput.value || '').toUpperCase();
+            return explicitRules[code] || fallbackRule(code);
+        }
+
+        function refreshDocumentTypes() {
+            const previous = typeInput.value;
+            const rule = getCurrentRule();
+            typeInput.innerHTML = '';
+
+            rule.documents.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type;
+                typeInput.appendChild(option);
+            });
+
+            if (rule.documents.includes(previous)) {
+                typeInput.value = previous;
+            }
+
+            updateInputPlaceholders();
+        }
+
+        function applyDocumentMask() {
+            const rule = getCurrentRule();
+            const type = typeInput.value;
+            const formatter = rule.documentMaskByType[type];
+            if (formatter) {
+                documentInput.value = formatter(documentInput.value);
+                return;
+            }
+
+            documentInput.value = alphaNumericOnly(documentInput.value);
+        }
+
+        function applyPhoneMask() {
+            const rule = getCurrentRule();
+            const localMasked = rule.phoneMask(phoneLocalInput.value);
+            phoneLocalInput.value = localMasked;
+            phonePrefix.textContent = rule.phonePrefix || '+';
+            phoneInput.value = localMasked
+                ? `${phonePrefix.textContent} ${localMasked}`
+                : '';
+        }
+
+        function validatePhoneLocalRequired() {
+            const hasLocalDigits = digitsOnly(phoneLocalInput.value).length > 0;
+            if (hasLocalDigits) {
+                if (phoneValidation) {
+                    phoneValidation.textContent = '';
+                }
+                phoneLocalInput.classList.remove('input-validation-error');
+                return true;
+            }
+
+            if (phoneValidation) {
+                phoneValidation.textContent = requiredMessage;
+            }
+            phoneLocalInput.classList.add('input-validation-error');
+            return false;
+        }
+
+        function updateInputPlaceholders() {
+            const rule = getCurrentRule();
+            const type = typeInput.value;
+            documentInput.placeholder = rule.documentPlaceholderByType?.[type] || type || '';
+            phonePrefix.textContent = rule.phonePrefix || '+';
+            phoneLocalInput.placeholder = rule.phonePattern || '000 000 0000';
+        }
+
+        function initializePhoneFromModel() {
+            const raw = (phoneInput.value || '').trim();
+            if (!raw) {
+                return;
+            }
+
+            const rule = getCurrentRule();
+            const prefixText = rule.phonePrefix || '+';
+            if (raw.startsWith(prefixText)) {
+                phoneLocalInput.value = raw.slice(prefixText.length).trim();
+                return;
+            }
+
+            const digits = digitsOnly(raw);
+            const prefixDigits = digitsOnly(prefixText);
+            if (prefixDigits && digits.startsWith(prefixDigits)) {
+                phoneLocalInput.value = digits.slice(prefixDigits.length);
+                return;
+            }
+
+            phoneLocalInput.value = raw;
+        }
+
+        countryToggle.addEventListener('click', toggleCountryMenu);
+        document.addEventListener('click', function (event) {
+            if (!countryPicker.contains(event.target)) {
+                closeCountryMenu();
+            }
+        });
+
+        typeInput.addEventListener('change', applyDocumentMask);
+        typeInput.addEventListener('change', updateInputPlaceholders);
+        documentInput.addEventListener('input', applyDocumentMask);
+        phoneLocalInput.addEventListener('input', function () {
+            applyPhoneMask();
+            validatePhoneLocalRequired();
+        });
+        form.addEventListener('submit', function (event) {
+            applyPhoneMask();
+            if (!validatePhoneLocalRequired()) {
+                event.preventDefault();
+            }
+        });
+
+        buildCountrySelect();
+        refreshDocumentTypes();
+        initializePhoneFromModel();
+        applyDocumentMask();
+        applyPhoneMask();
+    })();
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

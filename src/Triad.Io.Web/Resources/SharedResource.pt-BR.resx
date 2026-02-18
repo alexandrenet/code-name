@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -7,6 +7,7 @@
   <data name="Brand" xml:space="preserve"><value>Triad-IO</value></data>
   <data name="Login" xml:space="preserve"><value>Entrar</value></data>
   <data name="Onboarding" xml:space="preserve"><value>Onboarding</value></data>
+  <data name="CreateYourAccountTitle" xml:space="preserve"><value>Crie sua conta</value></data>
   <data name="Email" xml:space="preserve"><value>Email</value></data>
   <data name="Password" xml:space="preserve"><value>Senha</value></data>
   <data name="CreateAccount" xml:space="preserve"><value>Criar conta</value></data>
@@ -16,11 +17,65 @@
   <data name="ContactEmail" xml:space="preserve"><value>Email do contato</value></data>
   <data name="AcceptTrial" xml:space="preserve"><value>Aceito o termo de 30 dias</value></data>
   <data name="Dashboard" xml:space="preserve"><value>Painel</value></data>
-  <data name="Security" xml:space="preserve"><value>Seguranca</value></data>
+  <data name="Security" xml:space="preserve"><value>Segurança</value></data>
   <data name="Plans" xml:space="preserve"><value>Planos</value></data>
   <data name="Chat" xml:space="preserve"><value>Chat</value></data>
   <data name="Logout" xml:space="preserve"><value>Sair</value></data>
   <data name="Workspace" xml:space="preserve"><value>Ambiente</value></data>
   <data name="SubscriptionJourney" xml:space="preserve"><value>Jornada de assinatura</value></data>
   <data name="AiChat" xml:space="preserve"><value>Chat IA</value></data>
+  <data name="DocumentType" xml:space="preserve"><value>Tipo de documento</value></data>
+  <data name="Country" xml:space="preserve"><value>País</value></data>
+  <data name="Region" xml:space="preserve"><value>Região</value></data>
+  <data name="FullName" xml:space="preserve"><value>Nome completo</value></data>
+  <data name="PhoneNumber" xml:space="preserve"><value>Telefone</value></data>
+  <data name="RegistrationCompletedTitle" xml:space="preserve"><value>Cadastro finalizado</value></data>
+  <data name="RegistrationCompletedMessage" xml:space="preserve"><value>Seu cadastro foi finalizado com sucesso.</value></data>
+  <data name="RegistrationEmailSentPrefix" xml:space="preserve"><value>Enviamos um e-mail para</value></data>
+  <data name="RegistrationEmailSentSuffix" xml:space="preserve"><value>com o link de ativação.</value></data>
+  <data name="RegistrationOpenEmailLink" xml:space="preserve"><value>Abra o link recebido no e-mail para continuar e concluir o acesso.</value></data>
+  <data name="ActivateAccountTitle" xml:space="preserve"><value>Ativar conta</value></data>
+  <data name="ActivateAccountInstructions" xml:space="preserve"><value>Informe o código recebido no e-mail, crie sua senha e aceite o termo para concluir.</value></data>
+  <data name="ValidationCode" xml:space="preserve"><value>Código de validação</value></data>
+  <data name="PasswordMinChars" xml:space="preserve"><value>Senha (mín. 8 caracteres)</value></data>
+  <data name="AcceptTermsOfUse" xml:space="preserve"><value>Li e aceito o termo de uso.</value></data>
+  <data name="CompleteRegistration" xml:space="preserve"><value>Concluir cadastro</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Credenciais inválidas.</value></data>
+  <data name="RegistrationFailed" xml:space="preserve"><value>Falha ao iniciar cadastro.</value></data>
+  <data name="CompleteRegistrationFailed" xml:space="preserve"><value>Não foi possível concluir o cadastro.</value></data>
+  <data name="ActivationStepCodeTitle" xml:space="preserve"><value>Ative sua conta - Etapa 1 de 3</value></data>
+  <data name="ActivationStepCodeInstructions" xml:space="preserve"><value>Informe o código de uso único recebido por e-mail para continuar.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="ActivationStepPasswordTitle" xml:space="preserve"><value>Crie sua senha - Etapa 2 de 3</value></data>
+  <data name="ActivationStepPasswordInstructions" xml:space="preserve"><value>Defina sua senha de acesso e confirme a mesma senha.</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Confirmar senha</value></data>
+  <data name="ActivationStepTermsTitle" xml:space="preserve"><value>Termo de uso - Etapa 3 de 3</value></data>
+  <data name="ActivationStepTermsInstructions" xml:space="preserve"><value>Leia o termo de uso na íntegra. Clique no botão final para concordar e concluir a ativação.</value></data>
+  <data name="TermsFullText" xml:space="preserve"><value>TERMO DE USO TRIAD.IO\n\n1. Finalidade\nA Triad.Io disponibiliza ferramentas digitais e recursos assistidos por IA para apoiar criação e gestão de jornadas de software.\n\n2. Período de teste\nSua conta pode incluir teste de 30 dias, após o qual poderá ser necessário assinar um plano conforme regras vigentes.\n\n3. Uso aceitável\nVocê concorda em não usar a plataforma para atividades ilegais, abuso, fraude ou tentativas de acesso não autorizado.\n\n4. Privacidade e segurança\nVocê é responsável por proteger suas credenciais e pelas ações realizadas com sua conta.\n\n5. Tratamento de dados\nA Triad.Io pode tratar dados operacionais e de interação para prestar e melhorar o serviço.\n\n6. Atualizações do serviço\nFuncionalidades, limites e planos podem evoluir com o tempo. Mudanças relevantes podem ser comunicadas nos canais da plataforma.\n\n7. Suspensão e encerramento\nA Triad.Io pode suspender acessos em caso de violação de política, abuso ou exigência legal.\n\n8. Limitação de responsabilidade\nO serviço é oferecido dentro dos limites legais aplicáveis e pode sofrer indisponibilidades temporárias.\n\n9. Contato\nPara demandas jurídicas ou suporte, utilize os canais oficiais da Triad.Io.\n\nAo clicar no botão final, você confirma que leu e concorda com este termo.</value></data>
+  <data name="AgreeAndFinish" xml:space="preserve"><value>Concordo e finalizar</value></data>
+  <data name="InvalidValidationCode" xml:space="preserve"><value>Código de validação inválido ou expirado.</value></data>
+  <data name="SetPasswordFailed" xml:space="preserve"><value>Não foi possível definir a senha.</value></data>
+  <data name="OpenTermsPdf" xml:space="preserve"><value>Abrir PDF do termo em nova aba</value></data>
+  <data name="ValidationRequired" xml:space="preserve"><value>Este campo é obrigatório.</value></data>
+  <data name="ValidationRequiredField" xml:space="preserve"><value>{0} é obrigatório.</value></data>
+  <data name="ValidationEmailInvalid" xml:space="preserve"><value>Informe um e-mail válido.</value></data>
+  <data name="EmailAlreadyInUse" xml:space="preserve"><value>E-mail já está em uso.</value></data>
+  <data name="DocumentAlreadyInUse" xml:space="preserve"><value>Documento já está em uso.</value></data>
+  <data name="RegistrationAlreadyStarted" xml:space="preserve"><value>Já existe um cadastro iniciado para este e-mail ou documento.</value></data>
+  <data name="InvalidDocumentForRegion" xml:space="preserve"><value>Documento inválido para a região selecionada.</value></data>
+  <data name="FullNameAndPhoneRequired" xml:space="preserve"><value>Nome completo e telefone são obrigatórios.</value></data>
+  <data name="EmailRequired" xml:space="preserve"><value>E-mail é obrigatório.</value></data>
+  <data name="ApiUnavailable" xml:space="preserve"><value>Não foi possível conectar ao serviço de API.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Esqueci minha senha</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Recuperação de senha</value></data>
+  <data name="ForgotPasswordInstructions" xml:space="preserve"><value>Informe seu e-mail para receber um código de recuperação.</value></data>
+  <data name="ForgotPasswordFailed" xml:space="preserve"><value>Não foi possível processar a recuperação de senha.</value></data>
+  <data name="SendRecoveryEmail" xml:space="preserve"><value>Enviar e-mail de recuperação</value></data>
+  <data name="ForgotPasswordSentTitle" xml:space="preserve"><value>E-mail de recuperação enviado</value></data>
+  <data name="ForgotPasswordSentMessage" xml:space="preserve"><value>Se o e-mail existir, uma mensagem de recuperação foi enviada.</value></data>
+  <data name="ForgotPasswordSentInstructions" xml:space="preserve"><value>Abra o link do e-mail, valide o código e crie sua nova senha.</value></data>
+  <data name="ResetStepCodeTitle" xml:space="preserve"><value>Recuperar senha - Etapa 1 de 2</value></data>
+  <data name="ResetStepCodeInstructions" xml:space="preserve"><value>Informe o código de uso único recebido por e-mail para continuar.</value></data>
+  <data name="ResetStepPasswordTitle" xml:space="preserve"><value>Criar nova senha - Etapa 2 de 2</value></data>
+  <data name="ResetStepPasswordInstructions" xml:space="preserve"><value>Defina sua nova senha e confirme para concluir o acesso.</value></data>
 </root>

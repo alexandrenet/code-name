@@ -13,17 +13,17 @@ namespace Triad.Io.Api.Controllers;
 [Route("api/admin")]
 public sealed class AdminController(MongoContext context) : ControllerBase
 {
-    [HttpGet("tenants")]
-    public async Task<ActionResult> GetTenants(CancellationToken cancellationToken)
+    [HttpGet("accounts")]
+    public async Task<ActionResult> GetAccounts(CancellationToken cancellationToken)
     {
-        var tenants = await context.Tenants.Find(Builders<Triad.Io.Domain.Tenants.Tenant>.Filter.Empty).ToListAsync(cancellationToken);
-        return Ok(tenants);
+        var accounts = await context.Accounts.Find(Builders<Triad.Io.Domain.Accounts.Account>.Filter.Empty).ToListAsync(cancellationToken);
+        return Ok(accounts);
     }
 
-    [HttpGet("tenants/{tenantId}/users")]
-    public async Task<ActionResult> GetTenantUsers(string tenantId, CancellationToken cancellationToken)
+    [HttpGet("accounts/{accountId}/users")]
+    public async Task<ActionResult> GetAccountUsers(string accountId, CancellationToken cancellationToken)
     {
-        var users = await context.Users.Find(x => x.TenantId == tenantId).ToListAsync(cancellationToken);
+        var users = await context.Users.Find(x => x.AccountId == accountId).ToListAsync(cancellationToken);
         return Ok(users);
     }
 

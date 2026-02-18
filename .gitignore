@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Runtime files
+src/Triad.Io.Web/runtime/
+src/Triad.Io.Api/runtime/

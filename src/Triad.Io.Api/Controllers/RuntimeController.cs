@@ -30,7 +30,7 @@ public sealed class RuntimeController(
         var fileName = artifactNamingService.BuildFileName(tenantPrefix, request.Type, request.Name);
         var artifact = new GeneratedArtifact
         {
-            TenantId = tenantId,
+            AccountId = tenantId,
             TenantPrefix = tenantPrefix,
             Type = request.Type,
             Name = request.Name,

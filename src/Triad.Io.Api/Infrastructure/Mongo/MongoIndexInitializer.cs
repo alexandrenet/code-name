@@ -1,4 +1,7 @@
-﻿using Triad.Io.Api.Security;
+using Triad.Io.Api.Security;
+using MongoDB.Bson;
+using Triad.Io.Domain.Accounts;
+using Triad.Io.Domain.Onboarding;
 using Triad.Io.Domain.Plans;
 using Triad.Io.Domain.Security;
 using Microsoft.Extensions.Hosting;
@@ -10,16 +13,60 @@ public sealed class MongoIndexInitializer(MongoContext context, PasswordHasher p
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        await context.Tenants.Indexes.CreateOneAsync(
-            new CreateIndexModel<Triad.Io.Domain.Tenants.Tenant>(Builders<Triad.Io.Domain.Tenants.Tenant>.IndexKeys.Ascending(x => x.Prefix), new CreateIndexOptions { Unique = true }),
+        await context.Accounts.Indexes.CreateOneAsync(
+            new CreateIndexModel<Account>(Builders<Account>.IndexKeys.Ascending(x => x.Prefix), new CreateIndexOptions { Unique = true }),
+            cancellationToken: cancellationToken);
+
+        await context.Accounts.Indexes.CreateOneAsync(
+            new CreateIndexModel<Account>(Builders<Account>.IndexKeys.Combine(
+                Builders<Account>.IndexKeys.Ascending(x => x.CountryCode),
+                Builders<Account>.IndexKeys.Ascending(x => x.DocumentType),
+                Builders<Account>.IndexKeys.Ascending(x => x.DocumentNumber)),
+                new CreateIndexOptions { Unique = true }),
             cancellationToken: cancellationToken);
 
         await context.Users.Indexes.CreateOneAsync(
             new CreateIndexModel<UserAccount>(Builders<UserAccount>.IndexKeys.Ascending(x => x.Email), new CreateIndexOptions { Unique = true }),
             cancellationToken: cancellationToken);
 
+        await context.RegistrationRequests.Indexes.CreateOneAsync(
+            new CreateIndexModel<RegistrationRequest>(Builders<RegistrationRequest>.IndexKeys.Combine(
+                Builders<RegistrationRequest>.IndexKeys.Ascending(x => x.CountryCode),
+                Builders<RegistrationRequest>.IndexKeys.Ascending(x => x.DocumentType),
+                Builders<RegistrationRequest>.IndexKeys.Ascending(x => x.DocumentNumber)),
+                new CreateIndexOptions { Unique = true }),
+            cancellationToken: cancellationToken);
+
+        await context.RegistrationRequests.Indexes.CreateOneAsync(
+            new CreateIndexModel<RegistrationRequest>(Builders<RegistrationRequest>.IndexKeys.Ascending(x => x.Email), new CreateIndexOptions { Unique = true }),
+            cancellationToken: cancellationToken);
+
+        await context.EmailVerificationCodes.Indexes.CreateOneAsync(
+            new CreateIndexModel<EmailVerificationCode>(Builders<EmailVerificationCode>.IndexKeys.Ascending(x => x.ExpiresAtUtc),
+                new CreateIndexOptions { ExpireAfter = TimeSpan.Zero }),
+            cancellationToken: cancellationToken);
+
+        await context.PasswordResetRequests.Indexes.CreateOneAsync(
+            new CreateIndexModel<PasswordResetRequest>(Builders<PasswordResetRequest>.IndexKeys.Ascending(x => x.ExpiresAtUtc),
+                new CreateIndexOptions { ExpireAfter = TimeSpan.Zero }),
+            cancellationToken: cancellationToken);
+
+        await context.PasswordResetRequests.Indexes.CreateOneAsync(
+            new CreateIndexModel<PasswordResetRequest>(Builders<PasswordResetRequest>.IndexKeys.Ascending(x => x.Email)),
+            cancellationToken: cancellationToken);
+
         await context.Plans.Indexes.CreateOneAsync(
             new CreateIndexModel<SubscriptionPlan>(Builders<SubscriptionPlan>.IndexKeys.Ascending(x => x.Name), new CreateIndexOptions { Unique = true }),
+            cancellationToken: cancellationToken);
+
+        await context.AccountPlanSubscriptions.Indexes.CreateOneAsync(
+            new CreateIndexModel<AccountPlanSubscription>(Builders<AccountPlanSubscription>.IndexKeys.Ascending(x => x.AccountId), new CreateIndexOptions { Unique = true }),
+            cancellationToken: cancellationToken);
+
+        await context.AccountPlanSubscriptions.Indexes.CreateOneAsync(
+            new CreateIndexModel<AccountPlanSubscription>(Builders<AccountPlanSubscription>.IndexKeys.Combine(
+                Builders<AccountPlanSubscription>.IndexKeys.Ascending(x => x.IsActive),
+                Builders<AccountPlanSubscription>.IndexKeys.Ascending(x => x.ValidUntilUtc))),
             cancellationToken: cancellationToken);
 
         await EnsureSeedDataAsync(cancellationToken);
@@ -29,6 +76,16 @@ public sealed class MongoIndexInitializer(MongoContext context, PasswordHasher p
 
     private async Task EnsureSeedDataAsync(CancellationToken cancellationToken)
     {
+        var usersCollection = context.Users.Database.GetCollection<BsonDocument>("users");
+        var legacyCleanupResult = await usersCollection.UpdateManyAsync(
+            Builders<BsonDocument>.Filter.Or(
+                Builders<BsonDocument>.Filter.Exists("TwoFactorEnabled", true),
+                Builders<BsonDocument>.Filter.Exists("TwoFactorSecret", true)),
+            Builders<BsonDocument>.Update
+                .Unset("TwoFactorEnabled")
+                .Unset("TwoFactorSecret"),
+            cancellationToken: cancellationToken);
+
         var basicPlan = await context.Plans.Find(x => x.Name == "Basic").FirstOrDefaultAsync(cancellationToken);
         if (basicPlan is null)
         {
@@ -46,15 +103,15 @@ public sealed class MongoIndexInitializer(MongoContext context, PasswordHasher p
         {
             await context.Users.InsertOneAsync(new UserAccount
             {
-                TenantId = "platform",
+                AccountId = "platform",
                 TenantPrefix = "platform",
                 FullName = "Platform Administrator",
                 Email = "admin@triad-io.local",
+                PreferredCulture = "en",
+                PreferredRegionCode = "US",
                 PasswordHash = passwordHasher.Hash("Admin@1234"),
-                Role = UserRole.PlatformAdmin,
-                TwoFactorEnabled = true
+                Role = UserRole.PlatformAdmin
             }, cancellationToken: cancellationToken);
         }
     }
 }
-

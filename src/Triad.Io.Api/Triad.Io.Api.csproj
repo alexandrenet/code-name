@@ -17,5 +17,11 @@
     <ProjectReference Include="..\Triad.Io.Domain\Triad.Io.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Assets\Terms\*.pdf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
 

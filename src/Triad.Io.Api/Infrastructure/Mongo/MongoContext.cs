@@ -1,10 +1,10 @@
 ﻿using Triad.Io.Api.Options;
 using Triad.Io.Domain.Agents;
+using Triad.Io.Domain.Accounts;
 using Triad.Io.Domain.Onboarding;
 using Triad.Io.Domain.Plans;
 using Triad.Io.Domain.Runtime;
 using Triad.Io.Domain.Security;
-using Triad.Io.Domain.Tenants;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 
@@ -21,13 +21,16 @@ public sealed class MongoContext
         _database = client.GetDatabase(settings.DatabaseName);
     }
 
-    public IMongoCollection<Tenant> Tenants => _database.GetCollection<Tenant>("tenants");
+    public IMongoCollection<Account> Accounts => _database.GetCollection<Account>("accounts");
     public IMongoCollection<UserAccount> Users => _database.GetCollection<UserAccount>("users");
     public IMongoCollection<PermissionProfile> PermissionProfiles => _database.GetCollection<PermissionProfile>("permission_profiles");
     public IMongoCollection<SubscriptionPlan> Plans => _database.GetCollection<SubscriptionPlan>("plans");
-    public IMongoCollection<TenantSubscription> TenantSubscriptions => _database.GetCollection<TenantSubscription>("tenant_subscriptions");
+    public IMongoCollection<AccountPlanSubscription> AccountPlanSubscriptions => _database.GetCollection<AccountPlanSubscription>("account_plan_subscriptions");
     public IMongoCollection<AiAgent> Agents => _database.GetCollection<AiAgent>("agents");
-    public IMongoCollection<OnboardingAgreement> OnboardingAgreements => _database.GetCollection<OnboardingAgreement>("onboarding_agreements");
+    public IMongoCollection<TermAgreement> TermAgreements => _database.GetCollection<TermAgreement>("term_agreements");
+    public IMongoCollection<RegistrationRequest> RegistrationRequests => _database.GetCollection<RegistrationRequest>("registration_requests");
+    public IMongoCollection<EmailVerificationCode> EmailVerificationCodes => _database.GetCollection<EmailVerificationCode>("email_verification_codes");
+    public IMongoCollection<PasswordResetRequest> PasswordResetRequests => _database.GetCollection<PasswordResetRequest>("password_reset_requests");
 
     public IMongoCollection<GeneratedArtifact> GetTenantGeneratedArtifacts(string tenantPrefix)
     {

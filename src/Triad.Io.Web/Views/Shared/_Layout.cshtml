@@ -1,5 +1,11 @@
 ﻿@using Microsoft.Extensions.Localization
+@using Microsoft.AspNetCore.Http
 @inject IStringLocalizer<Triad.Io.Web.SharedResource> L
+@{
+    var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var isAuthenticated = !string.IsNullOrWhiteSpace(Context.Session.GetString("access_token"));
+}
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
 <head>
@@ -12,21 +18,116 @@
 <body>
 <header class="shell-topbar">
     <a asp-controller="Dashboard" asp-action="Index" class="brand">@L["Brand"]</a>
-    <nav>
-        <a asp-controller="Dashboard" asp-action="Security">@L["Security"]</a>
-        <a asp-controller="Dashboard" asp-action="Subscription">@L["Plans"]</a>
-        <a asp-controller="Dashboard" asp-action="Chat">@L["Chat"]</a>
-    </nav>
-    <form asp-controller="Account" asp-action="Logout" method="post">
-        <button class="btn btn-outline-dark btn-sm" type="submit">@L["Logout"]</button>
-    </form>
+    @if (isAuthenticated)
+    {
+        <nav class="top-nav">
+            <a asp-controller="Dashboard" asp-action="Security">@L["Security"]</a>
+            <a asp-controller="Dashboard" asp-action="Subscription">@L["Plans"]</a>
+            <a asp-controller="Dashboard" asp-action="Chat">@L["Chat"]</a>
+        </nav>
+    }
+    <div class="topbar-right">
+        <form asp-controller="Locale" asp-action="Set" method="post" class="language-form" id="languageForm">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <input type="hidden" name="culture" id="cultureInput" value="@currentCulture" />
+            <div class="language-picker" id="languagePicker">
+                <button type="button" class="form-control form-control-sm language-picker-toggle" id="languageToggle"></button>
+                <div class="language-picker-menu" id="languageMenu">
+                    <button type="button" class="language-picker-item" data-culture="pt-BR">
+                        <img class="language-flag" src="~/img/flags/br.svg" alt="Brasil" />
+                        <span>PT-BR</span>
+                    </button>
+                    <button type="button" class="language-picker-item" data-culture="en">
+                        <img class="language-flag" src="~/img/flags/us.svg" alt="United States" />
+                        <span>EN</span>
+                    </button>
+                    <button type="button" class="language-picker-item" data-culture="es">
+                        <img class="language-flag" src="~/img/flags/es.svg" alt="Espana" />
+                        <span>ES</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+        @if (isAuthenticated)
+        {
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button class="btn btn-outline-dark btn-sm" type="submit">@L["Logout"]</button>
+            </form>
+        }
+    </div>
 </header>
 <main class="container py-4">
     @RenderBody()
 </main>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script>
+    (function () {
+        const form = document.getElementById('languageForm');
+        const picker = document.getElementById('languagePicker');
+        const toggle = document.getElementById('languageToggle');
+        const menu = document.getElementById('languageMenu');
+        const input = document.getElementById('cultureInput');
+        if (!form || !picker || !toggle || !menu || !input) return;
+
+        const labels = {
+            'pt-BR': { flag: '/img/flags/br.svg', alt: 'Brasil', code: 'PT-BR' },
+            'en': { flag: '/img/flags/us.svg', alt: 'United States', code: 'EN' },
+            'es': { flag: '/img/flags/es.svg', alt: 'Espana', code: 'ES' }
+        };
+
+        function normalizeCulture(value) {
+            const v = (value || '').toLowerCase();
+            if (v.startsWith('pt')) return 'pt-BR';
+            if (v.startsWith('es')) return 'es';
+            return 'en';
+        }
+
+        function updateToggleLabel() {
+            const normalized = normalizeCulture(input.value);
+            input.value = normalized;
+            const selected = labels[normalized] || labels['en'];
+            toggle.innerHTML = `<img class="language-flag" src="${selected.flag}" alt="${selected.alt}" /><span>${selected.code}</span>`;
+        }
+
+        function openMenu() {
+            picker.classList.add('open');
+        }
+
+        function closeMenu() {
+            picker.classList.remove('open');
+        }
+
+        function toggleMenu() {
+            if (picker.classList.contains('open')) {
+                closeMenu();
+                return;
+            }
+
+            openMenu();
+        }
+
+        toggle.addEventListener('click', toggleMenu);
+        menu.querySelectorAll('.language-picker-item').forEach(item => {
+            item.addEventListener('click', function () {
+                const culture = this.getAttribute('data-culture') || 'en';
+                input.value = culture;
+                updateToggleLabel();
+                closeMenu();
+                form.submit();
+            });
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!picker.contains(event.target)) {
+                closeMenu();
+            }
+        });
+
+        updateToggleLabel();
+    })();
+</script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-

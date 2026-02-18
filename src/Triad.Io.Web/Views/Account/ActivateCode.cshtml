@@ -1,0 +1,28 @@
+@model Triad.Io.Web.ViewModels.ActivationCodeViewModel
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<Triad.Io.Web.SharedResource> L
+@{
+    var isReset = string.Equals(Model.Mode, "reset", StringComparison.OrdinalIgnoreCase);
+    ViewData["Title"] = isReset ? L["ResetStepCodeTitle"] : L["ActivationStepCodeTitle"];
+}
+
+<div class="card-shell">
+    <h1>@(isReset ? L["ResetStepCodeTitle"] : L["ActivationStepCodeTitle"])</h1>
+    <p>@(isReset ? L["ResetStepCodeInstructions"] : L["ActivationStepCodeInstructions"])</p>
+
+    @if (ViewBag.Error is not null)
+    {
+        <p class="text-danger">@ViewBag.Error</p>
+    }
+
+    <form method="post" class="grid-form">
+        <input asp-for="Mode" type="hidden" />
+        <input asp-for="RegistrationId" type="hidden" />
+        <input asp-for="ResetId" type="hidden" />
+
+        <label>@L["ValidationCode"]</label>
+        <input asp-for="Code" class="form-control" maxlength="6" />
+
+        <button type="submit" class="btn btn-primary mt-2">@L["Continue"]</button>
+    </form>
+</div>

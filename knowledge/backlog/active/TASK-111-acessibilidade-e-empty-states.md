@@ -15,9 +15,9 @@ Fechar lacunas de acessibilidade e feedback visual nas telas principais do dashb
 
 ## Critérios de aceite
 
-- [ ] Botões por icone recebem rotulos acessiveis consistentes
-- [ ] Grids principais mostram empty state quando nao ha dados
-- [ ] Rota invalida tem experiencia de erro guiada
+- [x] Botões por icone recebem rotulos acessiveis consistentes
+- [x] Grids principais mostram empty state quando nao ha dados
+- [x] Rota invalida tem experiencia de erro guiada
 - [ ] Navegacao e leitura nao quebram em telas pequenas
 
 ## Contexto
@@ -40,7 +40,7 @@ Progress:
 - Empty state por etapa no `Crm/PipelinePage.razor`
 - Empty state em `NotificationsPage.razor`
 
-Next: (P11) Revisar acessibilidade e empty states em `SuperAdminTenantsPage.razor` e ajustar labels/focus; validar responsividade mobile nas telas principais.
+Next: (P11) Validar responsividade mobile nas telas principais (dashboard/crm/erp) e garantir leitura/navegacao sem quebra em telas pequenas.
 
 
 ## Revisao

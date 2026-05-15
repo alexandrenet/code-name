@@ -1,13 +1,13 @@
 ---
 id: BUG-014
 title: Docker compose falha por DockerDesktopLinuxEngine indisponivel (bloqueia smoke E2E)
-status: active
+status: done
 type: bug
 agent: infra-dev
 priority: high
 phase: 19
 created: 2026-05-14
-updated: 2026-05-14
+updated: 2026-05-15
 ---
 
 ## Problema
@@ -23,9 +23,9 @@ Bloqueia validacao smoke/E2E via Docker Compose (health, login, dashboard) mesmo
 
 ## Criterios de aceite
 
-- [ ] Docker Desktop/engine acessivel (ex.: `docker info` e `docker ps` funcionam)
-- [ ] `docker compose up -d --build` sobe os servicos do repo com sucesso
-- [ ] Smoke minimo: `GET /health/ready` da API responde 200 via compose
+- [x] Docker Desktop/engine acessivel (ex.: `docker info` e `docker ps` funcionam)
+- [x] `docker compose up -d --build` sobe os servicos do repo com sucesso
+- [x] Smoke minimo: `GET /health/ready` da API responde 200 via compose
 
 ## Repro
 
@@ -35,6 +35,15 @@ Bloqueia validacao smoke/E2E via Docker Compose (health, login, dashboard) mesmo
 
 ## Log de implementacao
 
+Owner: infra-dev
+Progress:
+- Confirmado que o erro acontece antes de qualquer build de container (falha no acesso ao daemon): `open //./pipe/dockerDesktopLinuxEngine`.
+- Engine voltou a responder; `docker info` OK.
+- `docker compose up -d --build` subiu os servicos com sucesso.
+- Smoke via compose OK: `GET http://localhost:5100/health/ready` respondeu `200`.
+
+Notes:
+- Portas do compose: API `http://localhost:5100`, Web `http://localhost:5300`, Site `http://localhost:5200`.
 
 ## Revisao
 

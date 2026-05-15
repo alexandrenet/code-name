@@ -1,0 +1,77 @@
+@inject AppAuthState Auth
+@inject ApiGateway Gateway
+@inject IJSRuntime JS
+
+@if (_banners.Any() && Auth.PlanCode == "basic")
+{
+    @foreach (var banner in _banners.Where(b => b.Position == Position))
+    {
+        @if (!_dismissed.Contains(banner.Id))
+        {
+            <MudPaper Elevation="2" Style="position:relative;overflow:hidden;margin:4px 0;">
+                <a href="@banner.LinkUrl" target="_blank" @onclick="@(() => TrackClick(banner.Id))" @onclick:stopPropagation="false">
+                    <MudImage Src="@banner.ImageUrl"
+                              Alt="@banner.Title"
+                              Style="width:100%;max-height:80px;object-fit:cover;display:block;" />
+                </a>
+                <MudIconButton Icon="@Icons.Material.Filled.Close"
+                               Size="Size.Small"
+                               Style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.5);color:white;"
+                               OnClick="@(() => Dismiss(banner.Id))"
+                               aria-label="Dismiss ad" />
+            </MudPaper>
+        }
+    }
+}
+
+@code {
+    [Parameter] public string Position { get; set; } = "Top"; // "Top" | "Sidebar"
+
+    private List<AdBannerDto> _banners = [];
+    private HashSet<string> _dismissed = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Auth.IsAuthenticated && Auth.PlanCode == "basic")
+        {
+            _banners = await Gateway.GetActiveBannersAsync(Auth.AccessToken);
+            await LoadDismissedAsync();
+
+            // Track an impression once per banner render (best-effort).
+            foreach (var banner in _banners.Where(b => b.Position == Position))
+            {
+                if (!_dismissed.Contains(banner.Id))
+                    _ = Gateway.TrackBannerImpressionAsync(Auth.AccessToken, banner.Id);
+            }
+        }
+    }
+
+    private async Task LoadDismissedAsync()
+    {
+        try
+        {
+            foreach (var banner in _banners)
+            {
+                var val = await JS.InvokeAsync<string?>("localStorage.getItem", $"ad_dismissed_{banner.Id}");
+                if (val == "1")
+                    _dismissed.Add(banner.Id);
+            }
+        }
+        catch { }
+    }
+
+    private async Task Dismiss(string id)
+    {
+        _dismissed.Add(id);
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", $"ad_dismissed_{id}", "1");
+        }
+        catch { }
+    }
+
+    private void TrackClick(string id)
+    {
+        _ = Gateway.TrackBannerClickAsync(Auth.AccessToken, id);
+    }
+}

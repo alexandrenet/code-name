@@ -6,7 +6,7 @@ agent: frontend-dev
 priority: low
 phase: 18
 created: 2026-05-14
-updated: 2026-05-14
+updated: 2026-05-15
 ---
 
 ## Objetivo
@@ -30,8 +30,12 @@ Completar as superficies publicas e de marketing que ainda estao conceituais ou 
 ## Log de implementacao
 
 Owner: frontend-dev
-Next: (P12) Fechar hero/erro brandizado e tracking do AdBanner (clique/impressao) com eventos consistentes e sem regressao visual.
+Progress:
+- AdBanner: tracking separado de impressao e clique (API calls distintas):
+  - Impressao: `POST api/ads/banners/{id}/impression`
+  - Clique: `POST api/ads/banners/{id}/click`
+
+Next: (P12) Fechar hero do site com ativo visual real e brandizar paginas de erro (Web + Site).
 
 
 ## Revisao
-

@@ -7,7 +7,7 @@ agent: backend-dev
 priority: medium
 phase: 18
 created: 2026-05-14
-updated: 2026-05-14
+updated: 2026-05-15
 related_task: TASK-075
 ---
 
@@ -23,9 +23,9 @@ O billing fica preso em um meio termo entre mock e producao.
 
 ## Critérios de aceite
 
-- [ ] O tenant guarda o customer id da assinatura
+- [x] O tenant guarda o customer id da assinatura
 - [ ] Os price ids deixam de ser placeholders
-- [ ] O portal abre com o customer correto
+- [x] O portal abre com o customer correto
 - [ ] O fluxo nao retorna erro de "missing customer id" em uso normal
 
 ## Contexto
@@ -37,8 +37,13 @@ O billing fica preso em um meio termo entre mock e producao.
 ## Log de implementacao
 
 Owner: backend-dev
-Next: (P2) Garantir persistencia de StripeCustomerId/SubscriptionId no Account.Subscription e remover placeholders de price ids via config por ambiente.
+Progress:
+- Persistencia existe em `Account.Subscription`:
+  - `SubscriptionInfo.StripeCustomerId` / `StripeSubscriptionId` em `Triad.Io.Domain/Accounts/Account.cs`
+  - `StripeService` atualiza `Account.Subscription.*` durante webhook (ver `StripeService.cs`).
+- Portal ja usa `Account.Subscription.StripeCustomerId` (ou subscription mais recente) para abrir sessao.
+
+Next: (P2) Remover placeholders dos `PriceIds` com configuracao por ambiente e documentar fluxo dev (TASK-124), para que o checkout/webhook/portal fechem ponta a ponta.
 
 
 ## Revisao
-

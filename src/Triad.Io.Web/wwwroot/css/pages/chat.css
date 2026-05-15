@@ -1,0 +1,454 @@
+/* ============================================================
+   Triad.IO — Chat Page
+   Estilos específicos do chat: thread, bubbles, answer blocks,
+   form, controls. Componentes genéricos em components.css.
+   ============================================================ */
+
+/* ----------------------------------------------------------
+   Chat Page Layout
+   ---------------------------------------------------------- */
+
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--size-topbar-height) - var(--space-8) * 2);
+}
+
+/* ----------------------------------------------------------
+   Chat Header
+   ---------------------------------------------------------- */
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-4);
+  flex: 0 0 auto;
+}
+
+.chat-agent-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.chat-agent-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-brand) 10%, transparent);
+  color: var(--color-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+
+.chat-agent-name {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.chat-agent-status {
+  font-size: var(--font-size-xs);
+  color: var(--color-success);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.chat-agent-status .bi-circle-fill {
+  font-size: 0.5rem;
+}
+
+/* ----------------------------------------------------------
+   Thread Container
+   ---------------------------------------------------------- */
+
+.chat-thread {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-chat-thread-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.chat-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: min(100%, 880px);
+}
+
+.chat-row-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.chat-row-assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.chat-message {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  line-height: var(--line-height-base);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+}
+
+.chat-message-user {
+  background: var(--color-chat-user-bg);
+  border: 1px solid var(--color-chat-user-border);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.chat-message-assistant {
+  background: var(--color-chat-ai-bg);
+  border: 1px solid var(--color-chat-ai-border);
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+.chat-list {
+  margin: 0 0 var(--space-2) 1.1rem;
+}
+
+.chat-list:last-child {
+  margin-bottom: 0;
+}
+
+.chat-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-chat-table-border);
+  border-radius: var(--radius-md);
+}
+
+.chat-table {
+  width: 100%;
+  min-width: 520px;
+  background: var(--color-surface);
+}
+
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.chat-composer-input {
+  flex: 1;
+}
+
+/* ----------------------------------------------------------
+   Empty State
+   ---------------------------------------------------------- */
+
+.chat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  flex: 1;
+  color: var(--color-text-disabled);
+  text-align: center;
+  padding: var(--space-12);
+}
+
+.chat-empty .bi {
+  font-size: 3rem;
+}
+
+.chat-empty p {
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+/* ----------------------------------------------------------
+   Bubbles — User & Assistant
+   ---------------------------------------------------------- */
+
+.chat-bubble {
+  max-width: 75%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  line-height: var(--line-height-base);
+  font-size: var(--font-size-sm);
+}
+
+.chat-user {
+  align-self: flex-end;
+  background: var(--color-chat-user-bg);
+  border: 1px solid var(--color-chat-user-border);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.chat-assistant {
+  align-self: flex-start;
+  background: var(--color-chat-ai-bg);
+  border: 1px solid var(--color-chat-ai-border);
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+/* ----------------------------------------------------------
+   Answer Blocks
+   ---------------------------------------------------------- */
+
+.chat-answer-block {
+  align-self: stretch;
+  background: var(--color-surface);
+  border-left: 3px solid var(--color-chat-block-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.chat-answer-error {
+  border-left-color: var(--color-danger);
+  background: var(--color-danger-surface);
+}
+
+.chat-answer-paragraph {
+  margin: 0 0 var(--space-2) 0;
+  white-space: pre-wrap;
+  line-height: var(--line-height-answer);
+}
+
+.chat-answer-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.chat-answer-list {
+  margin: 0 0 var(--space-2) 1.1rem;
+}
+
+.chat-answer-list:last-child {
+  margin-bottom: 0;
+}
+
+/* ----------------------------------------------------------
+   Answer Table
+   ---------------------------------------------------------- */
+
+.chat-answer-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-chat-table-border);
+  border-radius: var(--radius-md);
+  margin: 0.1rem 0 0.45rem;
+}
+
+.chat-answer-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 520px;
+  background: var(--color-surface);
+}
+
+.chat-answer-table th,
+.chat-answer-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--color-chat-table-cell-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.chat-answer-table th {
+  background: var(--color-chat-table-header-bg);
+  color: var(--color-chat-table-header-text);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------
+   Responsive
+   ---------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  /* Keep tables readable without forcing a hard min width on small screens. */
+  .chat-table,
+  .chat-answer-table {
+    min-width: 0;
+  }
+}
+
+.chat-answer-table tbody tr:nth-child(even) {
+  background: var(--color-chat-table-stripe);
+}
+
+.chat-answer-table tbody tr:hover {
+  background: var(--color-chat-table-hover);
+}
+
+.chat-answer-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ----------------------------------------------------------
+   Quick Replies
+   ---------------------------------------------------------- */
+
+.chat-quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  align-self: flex-start;
+}
+
+.chat-quick-reply-btn {
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  padding: var(--space-1) var(--space-3);
+}
+
+/* ----------------------------------------------------------
+   Thinking Indicator
+   ---------------------------------------------------------- */
+
+.chat-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-style: italic;
+}
+
+.chat-thinking-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-brand);
+  border-radius: 50%;
+  animation: btn-spin 0.7s linear infinite;
+}
+
+/* ----------------------------------------------------------
+   Composer
+   ---------------------------------------------------------- */
+
+.chat-composer {
+  flex: 0 0 auto;
+  padding-top: var(--space-4);
+}
+
+.chat-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chat-controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.chat-select {
+  width: 240px;
+}
+
+.chat-send-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-brand);
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast);
+}
+
+.chat-send-btn:hover,
+.chat-send-btn:focus {
+  background: color-mix(in srgb, var(--color-brand) 10%, transparent);
+  color: var(--color-brand);
+  box-shadow: none;
+  outline: none;
+}
+
+.chat-send-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.chat-stop-mode {
+  color: var(--color-danger);
+}
+
+.chat-stop-mode:hover,
+.chat-stop-mode:focus {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  color: var(--color-danger);
+}
+
+/* ----------------------------------------------------------
+   Bubble Wrapper — timestamps e animação de entrada
+   ---------------------------------------------------------- */
+
+.chat-bubble-wrapper {
+  display: flex;
+  flex-direction: column;
+  max-width: 75%;
+}
+
+.chat-bubble-wrapper.user-wrapper {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.chat-bubble-wrapper.assistant-wrapper {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.chat-bubble-time {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-disabled);
+  margin-top: var(--space-1);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.chat-bubble-wrapper:hover .chat-bubble-time {
+  opacity: 1;
+}
+
+/* Animação de entrada de nova bolha */
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.chat-bubble-new {
+  animation: bubbleIn 200ms ease both;
+}
+
+/* Custom scrollbar no chat thread */
+.chat-thread::-webkit-scrollbar { width: 4px; }
+.chat-thread::-webkit-scrollbar-track { background: transparent; }
+.chat-thread::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: var(--radius-full); }
+.chat-thread::-webkit-scrollbar-thumb:hover { background: var(--color-text-disabled); }
+
+/* ----------------------------------------------------------
+   Utilities
+   ---------------------------------------------------------- */
+
+.chat-hidden {
+  display: none !important;
+}

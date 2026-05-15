@@ -7,7 +7,7 @@ using Triad.Io.Domain.Crm;
 
 namespace Triad.Io.Api.Services;
 
-public sealed class CsvImportService(MongoContext mongo, CrmContactService contactService)
+public sealed class CsvImportService(MongoContext _mongo, CrmContactService contactService)
 {
     public async Task<CsvImportResult> ImportContactsAsync(string accountId, Stream csvStream, CancellationToken ct = default)
     {

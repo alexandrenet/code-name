@@ -1128,6 +1128,22 @@ public sealed class ApiGateway(IHttpClientFactory clientFactory, IHttpContextAcc
         catch { return null; }
     }
 
+    public async Task<TenantOverviewDto?> UpdateTenantDisplayNameAsync(string token, string displayName)
+    {
+        try
+        {
+            using var client = clientFactory.CreateClient("ApiClient");
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var payload = JsonSerializer.Serialize(new { displayName }, JsonOptions);
+            using var response = await client.PutAsync("api/admin/tenant/display-name",
+                new StringContent(payload, Encoding.UTF8, "application/json"));
+            if (!response.IsSuccessStatusCode) return null;
+            using var stream = await response.Content.ReadAsStreamAsync();
+            return await JsonSerializer.DeserializeAsync<TenantOverviewDto>(stream, JsonOptions);
+        }
+        catch { return null; }
+    }
+
     public async Task<TenantSecurityDto?> GetTenantSecurityAsync(string token)
     {
         try

@@ -1,0 +1,321 @@
+@inject AppAuthState Auth
+@inject ApiGateway Gateway
+
+<MudDialog DisableBackdropClick="true"
+           MaxWidth="MaxWidth.Medium"
+           FullWidth="true"
+           @bind-IsVisible="_show">
+    <TitleContent>
+        <MudStack Spacing="1">
+            <MudText Typo="Typo.h6">
+                @(_step == 1 ? L["Onboarding_Step1_Title"]
+                : _step == 2 ? L["Onboarding_Step2_Title"]
+                : _step == 3 ? L["Onboarding_Step3_Title"]
+                : L["Onboarding_Step4_Title"])
+            </MudText>
+            <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                @string.Format(L["StepX"].Value, _step, 4)
+            </MudText>
+            <MudProgressLinear Value="@(_step * 25)"
+                               Color="Color.Primary"
+                               Rounded="true"
+                               Size="Size.Small" />
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+                @_error
+            </MudAlert>
+        }
+
+        @if (_step == 1)
+        {
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body1" Class="mud-text-secondary">@L["WizardTagline"]</MudText>
+                <MudTextField T="string"
+                              Label="@L["Onboarding_CompanyName"]"
+                              @bind-Value="_companyName"
+                              Variant="Variant.Outlined"
+                              Required="true"
+                              Error="@_step1Error"
+                              ErrorText="@L["ValidationRequired"]" />
+            </MudStack>
+        }
+        else if (_step == 2)
+        {
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                    Adicione um primeiro contato para dar contexto ao tenant.
+                </MudText>
+                <MudTextField T="string"
+                              Label="@L["Lbl.Name"]"
+                              @bind-Value="_contactName"
+                              Variant="Variant.Outlined" />
+                <MudTextField T="string"
+                              Label="@L["Lbl.Email"]"
+                              @bind-Value="_contactEmail"
+                              InputType="InputType.Email"
+                              Variant="Variant.Outlined" />
+                <MudTextField T="string"
+                              Label="@L["PhoneNumber"]"
+                              @bind-Value="_contactPhone"
+                              Variant="Variant.Outlined" />
+            </MudStack>
+        }
+        else if (_step == 3)
+        {
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                    Convide alguém da sua equipe para entrar no workspace.
+                </MudText>
+                <MudTextField T="string"
+                              Label="@L["Lbl.Email"]"
+                              @bind-Value="_inviteEmail"
+                              InputType="InputType.Email"
+                              Variant="Variant.Outlined" />
+            </MudStack>
+        }
+        else
+        {
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body1" Class="mud-text-secondary">
+                    @_companyName
+                </MudText>
+                <MudList T="string" Dense="true">
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                        @L["Onboarding_Feature_Crm"]
+                    </MudListItem>
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                        @L["Onboarding_Feature_Pipeline"]
+                    </MudListItem>
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                        @L["Onboarding_Feature_Erp"]
+                    </MudListItem>
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                        @L["Onboarding_Feature_Dashboard"]
+                    </MudListItem>
+                </MudList>
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        @if (_step == 1)
+        {
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       OnClick="Step1NextAsync"
+                       Disabled="@_busy">@L["Onboarding_Next"]</MudButton>
+        }
+        else if (_step == 2)
+        {
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       OnClick="@(() => GoToStep(3))"
+                       Disabled="@_busy">@L["Onboarding_Skip"]</MudButton>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       OnClick="Step2Next"
+                       Disabled="@_busy">@L["Onboarding_Next"]</MudButton>
+        }
+        else if (_step == 3)
+        {
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       OnClick="@(() => GoToStep(4))"
+                       Disabled="@_busy">@L["Onboarding_Skip"]</MudButton>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       OnClick="Step3Next"
+                       Disabled="@_busy">@L["Onboarding_SendInvite"]</MudButton>
+        }
+        else
+        {
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       OnClick="CompleteOnboardingAsync"
+                       Disabled="@_busy">@L["Onboarding_GetStarted"]</MudButton>
+        }
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public bool Show { get; set; }
+    [Parameter] public EventCallback OnCompleted { get; set; }
+
+    private bool _show;
+    private int _step = 1;
+    private bool _busy;
+    private bool _step1Error;
+    private string? _error;
+
+    private string _companyName = string.Empty;
+    private string _contactName = string.Empty;
+    private string _contactEmail = string.Empty;
+    private string _contactPhone = string.Empty;
+    private string _inviteEmail = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        if (Show && !_show)
+        {
+            ResetState();
+        }
+
+        _show = Show;
+    }
+
+    private void ResetState()
+    {
+        _step = 1;
+        _busy = false;
+        _step1Error = false;
+        _error = null;
+        _companyName = string.Empty;
+        _contactName = string.Empty;
+        _contactEmail = string.Empty;
+        _contactPhone = string.Empty;
+        _inviteEmail = string.Empty;
+    }
+
+    private void GoToStep(int step)
+    {
+        _error = null;
+        _step = step;
+    }
+
+    private async Task Step1NextAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_companyName))
+        {
+            _step1Error = true;
+            _error = L["ValidationRequired"];
+            return;
+        }
+
+        _busy = true;
+        _step1Error = false;
+        _error = null;
+        try
+        {
+            // Persist the initial "company/workspace" name in the Account (tenant) record.
+            var updated = await Gateway.UpdateTenantDisplayNameAsync(Auth.AccessToken, _companyName.Trim());
+            if (updated is null)
+            {
+                _error = "Não foi possível salvar o nome do workspace agora.";
+                return;
+            }
+
+            Auth.UpdateDisplayName(updated.DisplayName);
+            _step = 2;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task Step2Next()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _error = null;
+        try
+        {
+            var hasAnyContactInput = !string.IsNullOrWhiteSpace(_contactName) || !string.IsNullOrWhiteSpace(_contactEmail) || !string.IsNullOrWhiteSpace(_contactPhone);
+            if (hasAnyContactInput)
+            {
+                if (string.IsNullOrWhiteSpace(_contactName) || string.IsNullOrWhiteSpace(_contactEmail))
+                {
+                    _error = "Informe nome e e-mail para criar o primeiro contato.";
+                    return;
+                }
+
+                var created = await Gateway.CreateContactAsync(
+                    Auth.AccessToken,
+                    new CreateContactRequest(_contactName, "Person", _contactEmail, _contactPhone, null, [], null));
+
+                if (created is null)
+                {
+                    _error = "Não foi possível criar o primeiro contato.";
+                    return;
+                }
+            }
+
+            _step = 3;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task Step3Next()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _error = null;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_inviteEmail))
+            {
+                var (success, error) = await Gateway.InviteUserAsync(Auth.AccessToken, new InviteUserRequest(_inviteEmail, "User"));
+                if (!success)
+                {
+                    _error = string.IsNullOrWhiteSpace(error)
+                        ? "Não foi possível enviar o convite."
+                        : error;
+                    return;
+                }
+            }
+
+            _step = 4;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task CompleteOnboardingAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _error = null;
+        try
+        {
+            var ok = await Gateway.CompleteOnboardingAsync(Auth.AccessToken);
+            if (!ok)
+            {
+                _error = "Não foi possível concluir o onboarding.";
+                return;
+            }
+
+            Auth.OnboardingCompleted = true;
+            _show = false;
+            await OnCompleted.InvokeAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

@@ -6,7 +6,7 @@ agent: backend-dev
 priority: high
 phase: 18
 created: 2026-05-14
-updated: 2026-05-14
+updated: 2026-05-15
 ---
 
 ## Problema
@@ -35,7 +35,11 @@ Refatorar onde o codigo usa `tenant` como `AccountId`, renomeando para `accountI
 ## Log de implementacao
 
 Owner: backend-dev
-Next: (P8) Fazer refactor incremental (accountId vs tenant) preservando compat externa quando necessario; alinhar nomenclatura com BUG-013.
+Progress:
+- Identificado que os usos restantes de `tenant` estao majoritariamente em rotas/conceito (ex.: `api/admin/tenant/*`) e comentarios.
+- Os pontos onde `tenant` aparece como identificador (accountId) serao tratados de forma incremental na `TASK-126` (contratos, rotas e UI com estrategia de compat/legacy).
+
+Next: executar `TASK-126` para refatorar nomenclatura tenant -> accountId (contratos/rotas/UI) sem breaking change.
 
 
 ## Revisao

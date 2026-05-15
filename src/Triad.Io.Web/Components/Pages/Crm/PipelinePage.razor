@@ -1,0 +1,231 @@
+@page "/dashboard/crm/pipeline"
+@inject AppAuthState Auth
+@inject ApiGateway Api
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>Pipeline — Triad.IO</PageTitle>
+
+@if (_planBlocked)
+{
+    <MudAlert Severity="Severity.Warning" Class="mb-4">
+        O Pipeline de Deals está disponível apenas no plano Pro.
+        <MudLink Href="/dashboard/subscription" Class="ml-2">Fazer upgrade</MudLink>
+    </MudAlert>
+}
+else if (_loading)
+{
+    <MudText Typo="Typo.h5" Class="mb-6">Pipeline</MudText>
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else
+{
+    <div class="d-flex align-center justify-space-between mb-6">
+        <MudText Typo="Typo.h5">Pipeline</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Add"
+                   OnClick="OpenCreateDialog">Novo Deal</MudButton>
+    </div>
+
+    <div style="display: flex; overflow-x: auto; gap: 16px; padding-bottom: 16px;">
+        @foreach (var stage in Stages)
+        {
+            var deals = _board.TryGetValue(stage, out var list) ? list : [];
+            <MudPaper Elevation="1" Style="min-width: 260px; max-width: 280px; flex-shrink: 0; padding: 12px; border-radius: 8px;">
+                <div class="d-flex align-center justify-space-between mb-3">
+                    <MudText Typo="Typo.h6">@stage</MudText>
+                    <MudChip T="string" Size="Size.Small" Color="Color.Default">@deals.Count</MudChip>
+                </div>
+                <div style="max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                    @if (deals.Count == 0)
+                    {
+                        <WorkspaceEmptyState Title="Sem deals"
+                                             Message="Nenhum deal nesta etapa ainda."
+                                             Icon="@Icons.Material.Filled.FilterNone" />
+                    }
+                    else
+                    {
+                        @foreach (var deal in deals)
+                        {
+                            <MudCard Elevation="2">
+                                <MudCardContent Class="pa-3">
+                                    <MudText Typo="Typo.body1" Style="font-weight: 600;">@deal.Title</MudText>
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">
+                                        @FormatCurrency(deal.Value, deal.Currency)
+                                    </MudText>
+                                    <div class="mt-2">
+                                        <MudChip T="string" Size="Size.Small" Color="@GetProbabilityColor(deal.ProbabilityPercent)">
+                                            @deal.ProbabilityPercent%
+                                        </MudChip>
+                                    </div>
+                                </MudCardContent>
+                                <MudCardActions Class="pa-2">
+                                    <MudMenu Label="Mover para" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary">
+                                        @foreach (var target in Stages.Where(s => s != deal.Stage))
+                                        {
+                                            var targetStage = target;
+                                            var currentDeal = deal;
+                                            <MudMenuItem OnClick="@(() => MoveDeal(currentDeal, targetStage))">@targetStage</MudMenuItem>
+                                        }
+                                    </MudMenu>
+                                    <MudSpacer />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                   Size="Size.Small"
+                                                   aria-label="Editar deal"
+                                                   OnClick="@(() => OpenEditDialog(deal))" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                   Size="Size.Small"
+                                                   aria-label="Excluir deal"
+                                                   Color="Color.Error"
+                                                   OnClick="@(() => DeleteDeal(deal))" />
+                                </MudCardActions>
+                            </MudCard>
+                        }
+                    }
+                </div>
+            </MudPaper>
+        }
+    </div>
+}
+
+@code {
+    private Dictionary<string, List<DealResponse>> _board = new();
+    private bool _planBlocked;
+    private bool _loading = true;
+    private static readonly string[] Stages = ["Lead", "Qualified", "Proposal", "Negotiation", "Won", "Lost"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _loading = true;
+        try
+        {
+            _board = await Api.GetDealsGroupedAsync(Auth.AccessToken);
+        }
+        catch
+        {
+            // 403 = plan blocked
+            _planBlocked = true;
+        }
+        _loading = false;
+    }
+
+    private Color GetProbabilityColor(int pct) => pct switch
+    {
+        >= 75 => Color.Success,
+        >= 50 => Color.Warning,
+        _ => Color.Default
+    };
+
+    private static string FormatCurrency(decimal value, string currency) => currency switch
+    {
+        "USD" => value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US")),
+        "EUR" => value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("de-DE")),
+        _ => "R$ " + value.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"))
+    };
+
+    private async Task OpenCreateDialog()
+    {
+        var parameters = new DialogParameters<DealDialog>
+        {
+            { x => x.Deal, null }
+        };
+        var dialog = await DialogService.ShowAsync<DealDialog>("Novo Deal", parameters);
+        var result = await dialog.Result;
+        if (result is { Canceled: false, Data: CreateDealRequest req })
+        {
+            var created = await Api.CreateDealAsync(Auth.AccessToken, req);
+            if (created is not null)
+            {
+                if (!_board.TryGetValue(created.Stage, out var stageList))
+                {
+                    stageList = [];
+                    _board[created.Stage] = stageList;
+                }
+                stageList.Add(created);
+                Snackbar.Add("Deal criado com sucesso.", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add("Erro ao criar deal.", Severity.Error);
+            }
+        }
+    }
+
+    private async Task OpenEditDialog(DealResponse deal)
+    {
+        var parameters = new DialogParameters<DealDialog>
+        {
+            { x => x.Deal, deal }
+        };
+        var dialog = await DialogService.ShowAsync<DealDialog>("Editar Deal", parameters);
+        var result = await dialog.Result;
+        if (result is { Canceled: false, Data: UpdateDealRequest req })
+        {
+            var updated = await Api.UpdateDealAsync(Auth.AccessToken, deal.Id, req);
+            if (updated is not null)
+            {
+                RemoveDealFromBoard(deal);
+                if (!_board.TryGetValue(updated.Stage, out var stageList))
+                {
+                    stageList = [];
+                    _board[updated.Stage] = stageList;
+                }
+                stageList.Add(updated);
+                Snackbar.Add("Deal atualizado.", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add("Erro ao atualizar deal.", Severity.Error);
+            }
+        }
+    }
+
+    private async Task MoveDeal(DealResponse deal, string newStage)
+    {
+        var ok = await Api.MoveDealStageAsync(Auth.AccessToken, deal.Id, newStage);
+        if (ok)
+        {
+            RemoveDealFromBoard(deal);
+            var moved = deal with { Stage = newStage };
+            if (!_board.TryGetValue(newStage, out var stageList))
+            {
+                stageList = [];
+                _board[newStage] = stageList;
+            }
+            stageList.Add(moved);
+            Snackbar.Add($"Deal movido para {newStage}.", Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add("Erro ao mover deal.", Severity.Error);
+        }
+    }
+
+    private async Task DeleteDeal(DealResponse deal)
+    {
+        var msgBox = await DialogService.ShowMessageBoxAsync(
+            "Confirmar exclusão",
+            $"Deseja excluir o deal \"{deal.Title}\"?",
+            yesText: "Excluir",
+            cancelText: "Cancelar");
+        if (msgBox == true)
+        {
+            var ok = await Api.DeleteDealAsync(Auth.AccessToken, deal.Id);
+            if (ok)
+            {
+                RemoveDealFromBoard(deal);
+                Snackbar.Add("Deal excluído.", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add("Erro ao excluir deal.", Severity.Error);
+            }
+        }
+    }
+
+    private void RemoveDealFromBoard(DealResponse deal)
+    {
+        if (_board.TryGetValue(deal.Stage, out var list))
+            list.RemoveAll(d => d.Id == deal.Id);
+    }
+}

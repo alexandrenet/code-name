@@ -1,0 +1,110 @@
+@page "/dashboard/notifications"
+@inject AppAuthState Auth
+@inject ApiGateway Api
+@inject ISnackbar Snackbar
+@inject NotificationService NotifService
+@inject NotificationHubOptions NotificationHub
+
+<PageTitle>NotificaÃ§Ãµes â€” Triad.IO</PageTitle>
+
+<MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+    <MudText Typo="Typo.h5">NotificaÃ§Ãµes</MudText>
+    <MudButton Color="Color.Primary" Variant="Variant.Outlined" OnClick="MarkAllRead">
+        Marcar todas como lidas
+    </MudButton>
+</MudStack>
+
+@if (_loading && _notifications.Count == 0)
+{
+    <MudProgressLinear Indeterminate="true" Class="mb-4" />
+}
+
+<MudList T="NotificationResponse" Dense="false">
+    @foreach (var n in _notifications)
+    {
+        <MudListItem T="NotificationResponse" Class="@(n.IsRead ? "" : "mud-theme-primary")">
+            <MudStack Spacing="1">
+                <MudText Typo="Typo.body1" Style="@(n.IsRead ? "" : "font-weight:600")">@n.Title</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">@n.Body</MudText>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">@GetRelativeTime(n.CreatedAtUtc)</MudText>
+            </MudStack>
+        </MudListItem>
+        <MudDivider />
+    }
+</MudList>
+
+@if (_notifications.Count > 0)
+{
+    <MudStack AlignItems="AlignItems.Center" Class="mt-4">
+        <MudButton Variant="Variant.Outlined" OnClick="LoadMore" Disabled="_loading">
+            @(_loading ? "Carregando..." : "Carregar mais")
+        </MudButton>
+    </MudStack>
+}
+else if (!_loading)
+{
+    <WorkspaceEmptyState Title="NotificaÃ§Ãµes"
+                         Message="Nenhuma notificaÃ§Ã£o encontrada."
+                         Icon="@Icons.Material.Filled.NotificationsNone" />
+}
+
+@code {
+    private List<NotificationResponse> _notifications = [];
+    private int _page = 1;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Auth.IsAuthenticated)
+        {
+            NotifService.OnNotification += OnNewNotification;
+            await NotifService.StartAsync(NotificationHub.HubUrl, Auth.Token ?? "");
+        }
+    }
+
+    private void OnNewNotification(NotificationEvent evt)
+    {
+        InvokeAsync(async () =>
+        {
+            await LoadAsync();
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var items = await Api.GetNotificationsAsync(Auth.AccessToken, _page) ?? [];
+        _notifications.AddRange(items);
+        _loading = false;
+    }
+
+    private async Task LoadMore()
+    {
+        _page++;
+        await LoadAsync();
+    }
+
+    private async Task MarkAllRead()
+    {
+        await Api.MarkAllNotificationsReadAsync(Auth.AccessToken);
+        _notifications = _notifications.Select(n => n with { IsRead = true }).ToList();
+        Snackbar.Add("Todas as notificaÃ§Ãµes marcadas como lidas", Severity.Success);
+    }
+
+    private static string GetRelativeTime(DateTime dt)
+    {
+        var diff = DateTime.UtcNow - dt.ToUniversalTime();
+        if (diff.TotalMinutes < 60)
+            return $"hÃ¡ {(int)diff.TotalMinutes} minuto(s)";
+        if (diff.TotalHours < 24)
+            return $"hÃ¡ {(int)diff.TotalHours} hora(s)";
+        return $"hÃ¡ {(int)diff.TotalDays} dia(s)";
+    }
+}
+

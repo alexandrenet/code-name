@@ -11,4 +11,8 @@ public sealed class Account
     public string DocumentNumber { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
     public string ContactPhone { get; set; } = string.Empty;
+    public string SegmentCode { get; set; } = "blank";
+    public string SegmentMatrixVersion { get; set; } = "2026.05-v2";
+    public string SegmentProvisioningStatus { get; set; } = "NOT_STARTED";
+    public DateTime? SegmentProvisionedAtUtc { get; set; }
 }

@@ -1,4 +1,4 @@
-﻿using Triad.Io.Domain.Common;
+using Triad.Io.Domain.Common;
 
 namespace Triad.Io.Domain.Security;
 
@@ -13,4 +13,3 @@ public sealed class UserAccount : TenantScopedEntity
     public UserRole Role { get; set; } = UserRole.TenantUser;
     public List<string> PermissionProfileIds { get; set; } = [];
 }
-

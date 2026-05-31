@@ -5,6 +5,8 @@ using Triad.Io.Api.Options;
 using Triad.Io.Api.Security;
 using Triad.Io.Api.Services;
 using Triad.Io.Domain.Security;
+using Triad.Io.Api.Extensions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
@@ -32,6 +34,84 @@ public sealed class AuthController(
         }
 
         return Ok(tokenService.Create(user));
+    }
+
+    [Authorize]
+    [HttpPost("password/change")]
+    public async Task<ActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        var userId = User.GetUserId();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+        var userEmail = User.GetUserEmail();
+        var accountId = User.GetTenantId();
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
+        var userAgent = Request.Headers.UserAgent.ToString();
+
+        if (string.IsNullOrWhiteSpace(request.CurrentPassword))
+        {
+            return BadRequest("Current password is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.NewPassword) || request.NewPassword.Length < 8)
+        {
+            return BadRequest("New password must have at least 8 characters.");
+        }
+
+        if (!string.Equals(request.NewPassword, request.ConfirmPassword, StringComparison.Ordinal))
+        {
+            return BadRequest("Password and confirmation do not match.");
+        }
+
+        var user = await context.Users.Find(x => x.Id == userId && x.IsActive).FirstOrDefaultAsync(cancellationToken);
+        if (user is null)
+        {
+            return NotFound("User not found.");
+        }
+
+        if (!passwordHasher.Verify(request.CurrentPassword, user.PasswordHash))
+        {
+            await context.SecurityAuditEvents.InsertOneAsync(new SecurityAuditEvent
+            {
+                UserId = userId,
+                AccountId = accountId,
+                UserEmail = userEmail,
+                EventType = "PASSWORD_CHANGE",
+                Status = "FAILED",
+                IpAddress = ipAddress,
+                UserAgent = userAgent,
+                Details = "Current password mismatch."
+            }, cancellationToken: cancellationToken);
+            return Unauthorized("Current password is invalid.");
+        }
+
+        if (passwordHasher.Verify(request.NewPassword, user.PasswordHash))
+        {
+            return BadRequest("New password must be different from current password.");
+        }
+
+        var now = DateTime.UtcNow;
+        var nextHash = passwordHasher.Hash(request.NewPassword);
+        var update = Builders<UserAccount>.Update
+            .Set(x => x.PasswordHash, nextHash)
+            .Set(x => x.UpdatedAtUtc, now);
+        await context.Users.UpdateOneAsync(x => x.Id == user.Id, update, cancellationToken: cancellationToken);
+
+        await context.SecurityAuditEvents.InsertOneAsync(new SecurityAuditEvent
+        {
+            UserId = userId,
+            AccountId = accountId,
+            UserEmail = userEmail,
+            EventType = "PASSWORD_CHANGE",
+            Status = "SUCCESS",
+            IpAddress = ipAddress,
+            UserAgent = userAgent,
+            Details = "Password changed by authenticated user."
+        }, cancellationToken: cancellationToken);
+
+        return NoContent();
     }
 
     [HttpPost("password/forgot")]

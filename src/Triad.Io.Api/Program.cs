@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using Triad.Io.Api.AI;
 using Triad.Io.Api.Infrastructure.Mongo;
+using Triad.Io.Api.Infrastructure.Security;
 using Triad.Io.Api.Options;
 using Triad.Io.Api.Security;
 using Triad.Io.Api.Services;
@@ -68,6 +69,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseAuthentication();
+app.UseMiddleware<PreviewTenantMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 

@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using Triad.Io.Api.Infrastructure.Security;
 
 namespace Triad.Io.Api.Extensions;
 
@@ -15,10 +16,29 @@ public static class ClaimsPrincipalExtensions
         ?? principal.FindFirstValue(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Email)
         ?? string.Empty;
 
-    public static string GetTenantId(this ClaimsPrincipal principal) =>
-        principal.FindFirstValue("tenant_id") ?? string.Empty;
+    public static string GetTenantId(this ClaimsPrincipal principal)
+    {
+        if (IsPlatformAdmin(principal) && !string.IsNullOrWhiteSpace(PreviewTenantContext.TenantId))
+        {
+            return PreviewTenantContext.TenantId!;
+        }
 
-    public static string GetTenantPrefix(this ClaimsPrincipal principal) =>
-        principal.FindFirstValue("tenant_prefix") ?? string.Empty;
+        return principal.FindFirstValue("tenant_id") ?? string.Empty;
+    }
+
+    public static string GetTenantPrefix(this ClaimsPrincipal principal)
+    {
+        if (IsPlatformAdmin(principal) && !string.IsNullOrWhiteSpace(PreviewTenantContext.TenantPrefix))
+        {
+            return PreviewTenantContext.TenantPrefix!;
+        }
+
+        return principal.FindFirstValue("tenant_prefix") ?? string.Empty;
+    }
+
+    private static bool IsPlatformAdmin(ClaimsPrincipal principal)
+    {
+        var role = principal.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+        return string.Equals(role, "PlatformAdmin", StringComparison.OrdinalIgnoreCase);
+    }
 }
-

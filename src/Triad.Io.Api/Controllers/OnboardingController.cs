@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Triad.Io.Api.Contracts;
+using Triad.Io.Api.Extensions;
 using Triad.Io.Api.Infrastructure.Mongo;
 using Triad.Io.Api.Options;
 using Triad.Io.Api.Security;
@@ -8,9 +9,11 @@ using Triad.Io.Domain.Accounts;
 using Triad.Io.Domain.Onboarding;
 using Triad.Io.Domain.Plans;
 using Triad.Io.Domain.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
+using System.Text.Json;
 
 namespace Triad.Io.Api.Controllers;
 
@@ -577,4 +580,118 @@ public sealed class OnboardingController(
     }
 
     private sealed record DocumentRule(int MinLength, int MaxLength, bool OnlyDigits);
+
+    [HttpGet("segments")]
+    public async Task<ActionResult<IReadOnlyList<OnboardingSegmentResponse>>> GetSegments(CancellationToken cancellationToken)
+    {
+        var segments = await context.Segments
+            .Find(x => x.IsActive)
+            .SortBy(x => x.Name)
+            .Project(x => new OnboardingSegmentResponse(x.Code, x.Name, x.Description, x.IsDefault))
+            .ToListAsync(cancellationToken);
+
+        return Ok(segments);
+    }
+
+    [Authorize]
+    [HttpPost("segments/apply")]
+    public async Task<ActionResult> ApplySegment([FromBody] ApplyOnboardingSegmentRequest request, CancellationToken cancellationToken)
+    {
+        var tenantId = User.GetTenantId();
+        if (string.IsNullOrWhiteSpace(tenantId))
+        {
+            return Unauthorized();
+        }
+
+        var segmentId = (request.SegmentId ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(segmentId))
+        {
+            return BadRequest("segment_id_required");
+        }
+
+        var segment = await context.Segments.Find(x => x.Code == segmentId && x.IsActive).FirstOrDefaultAsync(cancellationToken);
+        if (segment is null)
+        {
+            return BadRequest("invalid_segment");
+        }
+
+        var account = await context.Accounts.Find(x => x.Id == tenantId).FirstOrDefaultAsync(cancellationToken);
+        if (account is null)
+        {
+            return NotFound("account_not_found");
+        }
+
+        var templateCatalog = BuildProvisioningTemplateCatalog();
+        var enabledCatalogTemplates = templateCatalog
+            .Where(x => segment.EnabledFeatures.Contains(x.FeatureKey, StringComparer.OrdinalIgnoreCase))
+            .ToList();
+
+        var existingTemplates = await context.AccountProvisioningTemplates
+            .Find(x => x.AccountId == account.Id && x.SegmentCode == segment.Code)
+            .Project(x => x.FeatureKey)
+            .ToListAsync(cancellationToken);
+
+        var missingTemplates = enabledCatalogTemplates
+            .Where(x => !existingTemplates.Contains(x.FeatureKey, StringComparer.OrdinalIgnoreCase))
+            .Select(x => new AccountProvisioningTemplate
+            {
+                AccountId = account.Id,
+                TenantPrefix = account.Prefix,
+                SegmentCode = segment.Code,
+                FeatureKey = x.FeatureKey,
+                ModuleKey = x.ModuleKey,
+                TemplateName = x.TemplateName,
+                TemplatePayloadJson = JsonSerializer.Serialize(x.Payload)
+            })
+            .ToList();
+
+        if (missingTemplates.Count > 0)
+        {
+            await context.AccountProvisioningTemplates.InsertManyAsync(missingTemplates, cancellationToken: cancellationToken);
+        }
+
+        // Idempotent segment provisioning state update.
+        var nowUtc = DateTime.UtcNow;
+        var update = Builders<Account>.Update
+            .Set(x => x.SegmentCode, segment.Code)
+            .Set(x => x.SegmentMatrixVersion, segment.MatrixVersion)
+            .Set(x => x.SegmentProvisioningStatus, "PROVISIONED")
+            .Set(x => x.SegmentProvisionedAtUtc, nowUtc);
+        await context.Accounts.UpdateOneAsync(x => x.Id == tenantId, update, cancellationToken: cancellationToken);
+
+        return Ok(new
+        {
+            applied = true,
+            segmentId = segment.Code,
+            matrixVersion = segment.MatrixVersion,
+            enabledFeatures = segment.EnabledFeatures,
+            provisioningStatus = "PROVISIONED",
+            provisionedAtUtc = nowUtc,
+            provisionedTemplates = enabledCatalogTemplates.Count,
+            insertedTemplates = missingTemplates.Count
+        });
+    }
+
+    private static List<ProvisioningTemplateSeed> BuildProvisioningTemplateCatalog()
+    {
+        return new List<ProvisioningTemplateSeed>
+        {
+            new ProvisioningTemplateSeed("crm.proposals", "crm", "Modelo inicial de proposta", new { currency = "BRL", validityDays = 15, defaultTerms = "Entrega em ate 15 dias." }),
+            new ProvisioningTemplateSeed("crm.contracts", "crm", "Modelo inicial de contrato", new { renewalDays = 30, signaturesRequired = 1 }),
+            new ProvisioningTemplateSeed("erp.finance", "erp_finance", "Categorias financeiras padrao", new { categories = new[] { "Receita", "Despesa", "Impostos", "Folha" } }),
+            new ProvisioningTemplateSeed("erp.operations", "erp_operations", "Config inicial operacional", new { stockMethod = "FIFO", enablePurchasing = true, enableOrders = true }),
+            new ProvisioningTemplateSeed("data.import_export", "operations", "Layout de importacao padrao", new { contactsCsv = true, productsCsv = true }),
+            new ProvisioningTemplateSeed("integrations.google", "integrations", "Conector Google recomendado", new { provider = "google", syncCalendar = true }),
+            new ProvisioningTemplateSeed("integrations.webhooks", "integrations", "Webhook de eventos padrao", new { webhookEvent = "order.created", destination = "https://example.com/webhook" }),
+            new ProvisioningTemplateSeed("integrations.public_api_keys", "integrations", "API Key publica inicial", new { scope = "read:dashboard" }),
+            new ProvisioningTemplateSeed("ai.account_agents", "ai", "Agente comercial inicial", new { tone = "consultivo", goal = "qualificacao de oportunidades" }),
+            new ProvisioningTemplateSeed("ai.enterprise_context", "ai", "Contexto corporativo inicial", new { includePolicies = true, includeCompliance = true }),
+        };
+    }
+
+    private sealed record ProvisioningTemplateSeed(
+        string FeatureKey,
+        string ModuleKey,
+        string TemplateName,
+        object Payload);
 }

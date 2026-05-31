@@ -25,6 +25,18 @@ public sealed class MongoIndexInitializer(MongoContext context, PasswordHasher p
                 new CreateIndexOptions { Unique = true }),
             cancellationToken: cancellationToken);
 
+        await context.Segments.Indexes.CreateOneAsync(
+            new CreateIndexModel<SegmentDefinition>(Builders<SegmentDefinition>.IndexKeys.Ascending(x => x.Code), new CreateIndexOptions { Unique = true }),
+            cancellationToken: cancellationToken);
+
+        await context.AccountProvisioningTemplates.Indexes.CreateOneAsync(
+            new CreateIndexModel<AccountProvisioningTemplate>(Builders<AccountProvisioningTemplate>.IndexKeys.Combine(
+                Builders<AccountProvisioningTemplate>.IndexKeys.Ascending(x => x.AccountId),
+                Builders<AccountProvisioningTemplate>.IndexKeys.Ascending(x => x.SegmentCode),
+                Builders<AccountProvisioningTemplate>.IndexKeys.Ascending(x => x.FeatureKey)),
+                new CreateIndexOptions { Unique = true }),
+            cancellationToken: cancellationToken);
+
         await context.Users.Indexes.CreateOneAsync(
             new CreateIndexModel<UserAccount>(Builders<UserAccount>.IndexKeys.Ascending(x => x.Email), new CreateIndexOptions { Unique = true }),
             cancellationToken: cancellationToken);
@@ -53,6 +65,24 @@ public sealed class MongoIndexInitializer(MongoContext context, PasswordHasher p
 
         await context.PasswordResetRequests.Indexes.CreateOneAsync(
             new CreateIndexModel<PasswordResetRequest>(Builders<PasswordResetRequest>.IndexKeys.Ascending(x => x.Email)),
+            cancellationToken: cancellationToken);
+
+        await context.SecurityAuditEvents.Indexes.CreateOneAsync(
+            new CreateIndexModel<SecurityAuditEvent>(Builders<SecurityAuditEvent>.IndexKeys.Combine(
+                Builders<SecurityAuditEvent>.IndexKeys.Ascending(x => x.EventType),
+                Builders<SecurityAuditEvent>.IndexKeys.Descending(x => x.CreatedAtUtc))),
+            cancellationToken: cancellationToken);
+
+        await context.PreviewAuditEvents.Indexes.CreateOneAsync(
+            new CreateIndexModel<PreviewAuditEvent>(Builders<PreviewAuditEvent>.IndexKeys.Combine(
+                Builders<PreviewAuditEvent>.IndexKeys.Ascending(x => x.PreviewAccountId),
+                Builders<PreviewAuditEvent>.IndexKeys.Descending(x => x.CreatedAtUtc))),
+            cancellationToken: cancellationToken);
+
+        await context.SegmentAuditEvents.Indexes.CreateOneAsync(
+            new CreateIndexModel<SegmentAuditEvent>(Builders<SegmentAuditEvent>.IndexKeys.Combine(
+                Builders<SegmentAuditEvent>.IndexKeys.Ascending(x => x.SegmentId),
+                Builders<SegmentAuditEvent>.IndexKeys.Descending(x => x.CreatedAtUtc))),
             cancellationToken: cancellationToken);
 
         await context.Plans.Indexes.CreateOneAsync(
@@ -112,6 +142,20 @@ public sealed class MongoIndexInitializer(MongoContext context, PasswordHasher p
                 PasswordHash = passwordHasher.Hash("Admin@1234"),
                 Role = UserRole.PlatformAdmin
             }, cancellationToken: cancellationToken);
+        }
+
+        var hasSegments = await context.Segments.Find(Builders<SegmentDefinition>.Filter.Empty).AnyAsync(cancellationToken);
+        if (!hasSegments)
+        {
+            await context.Segments.InsertManyAsync(
+            [
+                new SegmentDefinition { Code = "services_b2b", Name = "Servicos B2B", Description = "Operacao focada em vendas consultivas para outras empresas.", EnabledFeatures = ["crm.proposals", "crm.contracts", "ai.account_agents"] },
+                new SegmentDefinition { Code = "retail", Name = "Varejo", Description = "Gestao comercial com foco em volume, recorrencia e ticket medio.", EnabledFeatures = ["erp.operations", "erp.finance", "data.import_export"] },
+                new SegmentDefinition { Code = "industry", Name = "Industria", Description = "Fluxo voltado para producao, compras e distribuicao.", EnabledFeatures = ["erp.operations", "erp.finance", "integrations.google"] },
+                new SegmentDefinition { Code = "logistics", Name = "Logistica", Description = "Operacao orientada a entregas, SLA e previsibilidade.", EnabledFeatures = ["erp.operations", "data.import_export", "integrations.webhooks"] },
+                new SegmentDefinition { Code = "blank", Name = "Comecar em branco", Description = "Inicia sem pre-configuracoes de segmento.", IsDefault = true, EnabledFeatures = [] }
+            ],
+            cancellationToken: cancellationToken);
         }
     }
 }
